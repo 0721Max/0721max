@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  加速成绩面板
+  对应原版：res/layout/layout_ride_app_accelerate.xml
+            + com.motoband.ui.view.rideLine.RideAppAccelerateView
+  原版三段：0-60km/h / 0-100km/h / 0-400m（只读进度条 + 顶部秒数气泡）
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/dp20"
+    android:paddingEnd="@dimen/dp14"
+    android:paddingTop="@dimen/dp10"
+    android:paddingBottom="@dimen/dp10">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/accelerate_title"
+        android:textColor="@color/text_gray"
+        android:textSize="@dimen/sp10"
+        android:includeFontPadding="false"
+        android:layout_marginBottom="@dimen/dp6" />
+
+    <com.ninebot.speedometer.view.AccelerateBar
+        android:id="@+id/bar_acc_0_60"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp4" />
+
+    <com.ninebot.speedometer.view.AccelerateBar
+        android:id="@+id/bar_acc_0_100"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp4" />
+
+    <com.ninebot.speedometer.view.AccelerateBar
+        android:id="@+id/bar_acc_0_400"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp4" />
+</LinearLayout>

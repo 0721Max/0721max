@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_model_card"
+    android:clickable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/dp20"
+    android:paddingTop="@dimen/dp16"
+    android:paddingEnd="@dimen/dp12"
+    android:paddingBottom="@dimen/dp16">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/model_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#111111"
+            android:textSize="@dimen/sp20"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/model_series"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp4"
+            android:maxLines="1"
+            android:textColor="#888888"
+            android:textSize="@dimen/sp13" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/model_icon"
+        android:layout_width="@dimen/dp84"
+        android:layout_height="@dimen/dp84"
+        android:layout_marginStart="@dimen/dp8"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_scooter" />
+</LinearLayout>

@@ -1,0 +1,22 @@
+# build outputs
+build/
+.gradle/
+app/build/
+offline/gen/
+offline/classes/
+offline/out/
+offline/base.ap_
+offline/*.apk
+offline/*.idsig
+offline/*.dex
+*.apk
+*.idsig
+*.dex
+*.ap_
+# local
+local.properties
+.idea/
+*.iml
+# signing keys — 请勿提交
+*.jks
+*.keystore

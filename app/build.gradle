@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ninebot.speedometer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.ninebot.speedometer"
+        minSdk 24
+        targetSdk 34
+        versionCode 125
+        versionName "1.16"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'com.github.QWEA0:liquidglass:v2.0.11'
+}

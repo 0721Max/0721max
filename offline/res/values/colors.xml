@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 取自 motoband res/values/colors.xml：F1/F4/F6/F7/Y1/F2/F5/F11 -->
+<resources>
+    <color name="bg">#ff191919</color>          <!-- F1 页面底色 -->
+    <color name="text_gray">#ff969696</color>   <!-- F4 次要文字 -->
+    <color name="text_light">#ffebebeb</color>  <!-- F6 -->
+    <color name="text_white">#fff2f2f2</color>  <!-- F7 数值 -->
+    <color name="accent">#ffffce00</color>      <!-- Y1 黄色强调 -->
+    <color name="line_dark">#ff282828</color>   <!-- F2 圆环描边 -->
+    <color name="bar_gray">#ffc3c3c3</color>    <!-- F5 停止图标 -->
+    <color name="bg_panel">#ff242424</color>    <!-- F11 GPS 底板 -->
+    <!-- 设置页（浅色） -->
+    <color name="s_bg">#FFF2F3F5</color>
+    <color name="s_card">#FFFFFFFF</color>
+    <color name="s_text">#FF1A1A1A</color>
+    <color name="s_hint">#FF999999</color>
+    <color name="s_line">#FFE5E5E5</color>
+    <color name="s_sub">#FF8A8A8E</color>
+    <!-- ColorOS 风格 · 深色 -->
+    <color name="d_bg">#FF000000</color>
+    <color name="d_card">#FF1C1C1E</color>
+    <color name="d_text">#FFFFFFFF</color>
+    <color name="d_sub">#FF8E8E93</color>
+    <color name="d_line">#FF2C2C2E</color>
+    <!-- ColorOS 风格 · 浅色 -->
+    <color name="l_bg">#FFF2F3F5</color>
+    <color name="l_card">#FFFFFFFF</color>
+    <color name="l_text">#FF1A1A1A</color>
+    <color name="l_sub">#FF8A8A8E</color>
+    <color name="l_line">#FFE9E9EB</color>
+    <color name="sw_on">#FF34C759</color>
+    <color name="sw_off_dark">#FF3A3A3C</color>
+    <color name="sw_off_light">#FFE5E5EA</color>
+    <color name="d_btn">#FF2C2C2E</color>
+    <color name="l_btn">#FFE9E9EF</color>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 液态玻璃圆形按钮底：半透明渐变 + 高光描边（与底部玻璃栏同一材质语言） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:angle="270"
+        android:startColor="#38FFFFFF"
+        android:endColor="#14FFFFFF"
+        android:type="linear" />
+    <stroke
+        android:width="@dimen/dp1"
+        android:color="#44FFFFFF" />
+</shape>

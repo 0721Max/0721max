@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 横屏码表页：参考新版布局重做（左圆环 + 右计时/里程） -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:paddingTop="@dimen/dp8"
+    android:paddingBottom="@dimen/dp6">
+
+    <!-- 顶部车型（可点击切换） -->
+    <TextView
+        android:id="@+id/land_tv_moto_brand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/dp8"
+        android:background="?android:attr/selectableItemBackground"
+        android:paddingStart="@dimen/dp10"
+        android:paddingEnd="@dimen/dp10"
+        android:paddingTop="@dimen/dp4"
+        android:paddingBottom="@dimen/dp4"
+        android:text="九号 E300P"
+        android:textColor="@color/text_gray"
+        android:textSize="@dimen/sp15" />
+
+    <!-- 左上 GPS 信号（默认不可见，保持占位） -->
+    <LinearLayout
+        android:id="@+id/land_ll_gps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dp16"
+        android:layout_marginTop="@dimen/dp12"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="invisible">
+
+        <TextView
+            android:id="@+id/land_tv_gps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/dp6"
+            android:text="GPS"
+            android:textColor="@color/text_gray"
+            android:textSize="@dimen/sp15"
+            android:visibility="gone" />
+
+        <com.ninebot.speedometer.view.GpsSignalView
+            android:id="@+id/land_iv_gps"
+            android:layout_width="@dimen/dp32"
+            android:layout_height="@dimen/dp18" />
+    </LinearLayout>
+
+    <!-- 右上按钮：归零 + 设置 -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="@dimen/dp8"
+        android:layout_marginEnd="@dimen/dp18"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.example.liquidglass.LiquidGlassView
+            android:id="@+id/land_iv_map"
+            android:layout_width="@dimen/dp56"
+            android:layout_height="@dimen/dp40">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:padding="@dimen/dp10"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_route" />
+        </com.example.liquidglass.LiquidGlassView>
+
+        <com.example.liquidglass.LiquidGlassView
+            android:id="@+id/land_iv_setting"
+            android:layout_width="@dimen/dp44"
+            android:layout_height="@dimen/dp44"
+            android:layout_marginStart="@dimen/dp14">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:padding="@dimen/dp12"
+                android:scaleType="fitCenter"
+                android:src="@drawable/icon_riding_setting" />
+        </com.example.liquidglass.LiquidGlassView>
+    </LinearLayout>
+
+    <!-- 主体：左圆环 / 右计时 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/land_tv_moto_brand"
+        android:layout_marginTop="@dimen/dp4"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- 左：仪表弧 + 速度 + 三列 -->
+        <RelativeLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.02">
+
+            <FrameLayout
+                android:id="@+id/land_gauge_wrap"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="@dimen/dp2">
+
+                <com.ninebot.speedometer.view.SpeedometerView
+                    android:id="@+id/land_sv_speedometer"
+                    android:layout_width="@dimen/dp232"
+                    android:layout_height="@dimen/dp232" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/land_tv_speed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="@string/zero"
+                        android:textColor="@color/accent"
+                        android:textSize="@dimen/sp96" />
+
+                    <TextView
+                        android:id="@+id/land_tv_speed_km"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dp2"
+                        android:includeFontPadding="false"
+                        android:text="@string/txt_km_h"
+                        android:textColor="@color/text_gray"
+                        android:textSize="@dimen/sp16" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- 极速 / 温度 / 海拔 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/land_gauge_wrap"
+                android:layout_marginTop="@dimen/dp10"
+                android:layout_marginStart="@dimen/dp24"
+                android:layout_marginEnd="@dimen/dp24"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/land_tv_maxspeed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:lines="1"
+                        android:text="@string/zero"
+                        android:textColor="@color/text_light"
+                        android:textSize="@dimen/sp22" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dp2"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:text="@string/max_speed"
+                        android:textColor="@color/text_gray"
+                        android:textSize="@dimen/sp11" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/land_tv_weatherandtemp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:lines="1"
+                        android:text="--°"
+                        android:textColor="@color/text_light"
+                        android:textSize="@dimen/sp22" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dp2"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:text="温度\n℃"
+                        android:textColor="@color/text_gray"
+                        android:textSize="@dimen/sp11" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/land_tv_altitude"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:lines="1"
+                        android:text="@string/zero"
+                        android:textColor="@color/text_light"
+                        android:textSize="@dimen/sp22" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/dp2"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:text="@string/altitude_height"
+                        android:textColor="@color/text_gray"
+                        android:textSize="@dimen/sp11" />
+                </LinearLayout>
+            </LinearLayout>
+        </RelativeLayout>
+
+        <!-- 右：计时 / 里程 / 品牌 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.98"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/land_tv_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:lines="1"
+                android:text="@string/txt_map_time_num"
+                android:textColor="#99FFCE00"
+                android:textSize="@dimen/sp64" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp2"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/land_tv_mileage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:lines="1"
+                    android:text="@string/zero00"
+                    android:textColor="@color/text_white"
+                    android:textSize="@dimen/sp34" />
+
+                <TextView
+                    android:id="@+id/land_tv_mileage_km"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/dp8"
+                    android:layout_marginBottom="@dimen/dp6"
+                    android:text="KM"
+                    android:textColor="@color/text_gray"
+                    android:textSize="@dimen/sp15" />
+            </LinearLayout>
+
+            <!-- 开始 / 暂停（扁平按钮） -->
+            <LinearLayout
+                android:id="@+id/port_rl_riding_stop"
+                android:layout_width="@dimen/dp156"
+                android:layout_height="@dimen/dp44"
+                android:layout_marginTop="@dimen/dp26"
+                android:background="@drawable/btn_play_flat"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <com.ninebot.speedometer.view.PlayPauseView
+                    android:id="@+id/iv_play_pause"
+                    android:layout_width="@dimen/dp14"
+                    android:layout_height="@dimen/dp14" />
+
+                <TextView
+                    android:id="@+id/tv_play_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/dp10"
+                    android:text="开始"
+                    android:textColor="@color/accent"
+                    android:textSize="@dimen/sp16" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/land_clock_grow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp8"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/land_tv_clock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dp12"
+                    android:text="00:00:00"
+                    android:textColor="@color/text_white"
+                    android:textSize="@dimen/sp18" />
+
+                <com.ninebot.speedometer.view.GMeterView
+                    android:id="@+id/land_home_gmeter"
+                    android:layout_width="@dimen/dp56"
+                    android:layout_height="@dimen/dp56" />
+            </LinearLayout>
+
+            <!-- 加速成绩（默认隐藏，设置里可开） -->
+            <include
+                android:id="@+id/ll_accelerate"
+                layout="@layout/view_accelerate_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp8"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+</RelativeLayout>

@@ -1,0 +1,91 @@
+# 九号速度表 · NinebotSpeedometer
+
+一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用。
+纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
+
+> 当前版本：1.16（versionCode 125）
+
+## 功能
+
+### 码表主界面
+- 速度大数字 + 速度环（可设置 200ms~2000ms 速度刷新率，无极调节）
+- 骑行计时、极速、里程、海拔（GPS + 气压融合）、GPS 信号条
+- 天气图标与温度（Open-Meteo，无需 Key）、车型显示
+- **陀螺仪随动微立体**：陀螺仪 + 重力互补滤波驱动仪表环 / 速度 / 计时做轻微 3D 倾斜与视差（可在设置关闭）
+- 主页当前时间 + 田字形 G 值图（可隐藏）
+- 超速阈值：达到阈值时屏幕边缘红色呼吸光晕（可在设置调节阈值/关闭）
+- 自动暂停：陀螺仪/加速度计判定静止 5 秒自动暂停计时，起步立即恢复
+- 速度数字约 30fps 平滑过渡 + 变化弹跳动画
+
+### 车型选择
+- 九号 / 小牛 / 极核 三个品牌标签切换，覆盖 **78 款**车型
+- 底部卡片式选择框：九号按 E/N/M/F/B/A/C/Q/V 等系列分组，小牛按 N/M/U/R/GOVA，极核按 AE/MO
+- 每款车型独立矢量图（运动电摩 / 普通电摩 / 滑板车等造型，按真实配色表取色）
+
+### 骑行记录
+- 点「开始」记录 GPS 轨迹；点「停止记录」自动保存为路线（停止后主界面数据清零）
+- 路线列表卡片：时间、点数、距离、耗时、最大速度、平均速度、G 值、海拔范围、车型
+- 点击路线 → **高德国内栅格瓦片地图**（WebView + Leaflet，WGS84→GCJ-02 纠偏）展示轨迹：发光折线、流动虚线、起终点标签
+- 地图底部数据小窗（可折叠）：时长、最大速度、平均速度、加速 G 值、距离、海拔、点数
+- 长按路线卡片 → 确认删除
+- 路线导入导出：`settings → 导出骑行记录到 Download` / `从 Download 导入骑行记录`（JSON）
+
+### 开发者模式
+- 可拖动的 GPS 悬浮小窗：卫星数（已用/可见）、SNR 均值/峰值、坐标、精度、刷新间隔、实际定位间隔、机型、定位模式、速度、海拔、实时加速 G 值
+- 田字形 G 值图：中心小点随实时横向/纵向加速度浮动
+
+### 其他
+- 启动页停留 1 秒后进入主界面
+- 后台始终运行开关（前台服务常驻）+ 后台权限申请（通知/后台定位/忽略电池优化）
+- 设置顶部作者主页（抖音号 1314.520xyz）
+- 深色主题（统一深色 UI）
+
+## 定位
+- 仅使用系统定位：GPS + 网络 + 系统 `fused` 提供者（存在时），1s 网络兜底
+- 自适应精度门槛（按机型 + 近期 GNSS 精度中位数动态调整）
+- 多普勒（`Location.getSpeed`）速度 70% + 位置差分 30%，按机型微调
+- 过滤模拟定位；GPS 丢失 >5s 时允许 ≤100m 网络兜底点参与轨迹（不参与测速）
+
+## 目录结构
+
+```
+NinebotSpeedometer/
+├── app/src/main/          # Gradle 工程 Android 源码 + 资源
+├── build.gradle           # AGP 8.1.4
+├── offline/               # 离线 aapt + d8 打包工程
+│   ├── src/               # 与 app 相同的 Java 源码
+│   ├── res/ assets/       # 资源（含 Leaflet、车型矢量图等）
+│   ├── libs/              # liquidglass.jar、kotlin-stdlib、annotations
+│   ├── lib/               # libnativegauss.so（arm64-v8a / armeabi-v7a）
+│   ├── build.sh           # 一键构建脚本
+│   └── AndroidManifest.xml
+└── README.md
+```
+
+## 构建
+
+### 方式一：离线脚本（无需 Android Studio）
+依赖：JDK、Android build-tools（aapt/apksigner/zipalign，建议 29+）、`android.jar`（API 23）、`r8.jar`（含 d8）。
+
+```sh
+cd offline
+BT=/path/to/build-tools/29.0.3 \
+AJAR=/path/to/android.jar \
+R8=/path/to/r8.jar \
+sh build.sh
+```
+
+产物：`offline/NinebotSpeedometer.apk`。签名需要自备 `offline/ninebot.jks`（可自行用 keytool 生成，密码通过 `KS_PASS` / `KEY_PASS` 传入），没有密钥则生成未签名的 `app-aligned.apk`。
+
+### 方式二：Gradle
+用 Android Studio 打开根目录（AGP 8.1.4，compileSdk 34，minSdk 24），依赖：
+- `com.github.QWEA0:liquidglass:v2.0.11`（JitPack）
+
+## 第三方与版权
+- 液态玻璃控件：[QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)（MIT）
+- 地图渲染：[Leaflet](https://leafletjs.com/)（BSD-2-Clause），底图瓦片 © 高德地图
+- Kotlin stdlib（Apache-2.0）
+- 原始骑行码表 UI 思路来自「摩托邦」App 页面；本项目为独立重写，仅供学习交流，请勿商用。九号、小牛、极核等商标归各自公司所有。
+
+## License
+MIT（见 LICENSE）。第三方组件遵循各自许可。

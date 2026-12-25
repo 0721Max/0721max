@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <com.ninebot.speedometer.view.SwipePager
+        android:id="@+id/pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <RelativeLayout
+            android:id="@+id/page_instrument"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+<!-- 顶部状态栏：信号条 / 车型 / 天气，三者同一条水平线 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp12"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/dp16"
+        android:paddingEnd="@dimen/dp16">
+
+        <!-- 左：GPS 信号（默认只有信号条，开发者模式才显示文字） -->
+        <LinearLayout
+            android:id="@+id/port_ll_gps"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="invisible">
+
+            <TextView
+                android:id="@+id/port_tv_gps"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/dp6"
+                android:text="GPS"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp15"
+                android:visibility="gone" />
+
+            <com.ninebot.speedometer.view.GpsSignalView
+                android:id="@+id/port_iv_gps"
+                android:layout_width="@dimen/dp32"
+                android:layout_height="@dimen/dp18" />
+        </LinearLayout>
+
+        <!-- 中：车型（横排一行，点击可切换型号） -->
+        <LinearLayout
+            android:id="@+id/ll_moto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dp6"
+            android:paddingEnd="@dimen/dp6">
+
+            <TextView
+                android:id="@+id/port_tv_moto_brand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="middle"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="九号"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp17" />
+
+            <TextView
+                android:id="@+id/port_tv_moto_model"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dp6"
+                android:ellipsize="middle"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="E300P"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp17" />
+        </LinearLayout>
+
+        <!-- 右：天气 -->
+        <LinearLayout
+            android:id="@+id/port_ll_weatherandtemp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
+
+            <com.ninebot.speedometer.WeatherIconView
+                android:id="@+id/port_iv_weatherandtemp"
+                android:layout_width="@dimen/dp22"
+                android:layout_height="@dimen/dp22" />
+
+            <TextView
+                android:id="@+id/port_tv_weatherandtemp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dp6"
+                android:text="--°"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp16" />
+        </LinearLayout>
+    </LinearLayout>
+
+
+
+    
+
+    
+
+    <!-- 圆环表盘 -->
+    <com.ninebot.speedometer.view.SpeedometerView
+        android:id="@+id/port_sv_speedometer"
+        android:layout_width="@dimen/dp300"
+        android:layout_height="@dimen/dp300"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/dp55" />
+
+    <!-- 中间大号速度 -->
+    <LinearLayout
+        android:id="@+id/ll_sudu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/dp80"
+        android:layout_marginBottom="@dimen/dp15"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/port_tv_speed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:text="0"
+            android:textColor="@color/accent"
+            android:textSize="@dimen/sp100" />
+
+        <TextView
+            android:id="@+id/port_tv_speed_km"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ndp20"
+            android:includeFontPadding="false"
+            android:text="@string/txt_km_h"
+            android:textColor="@color/text_gray"
+            android:textSize="@dimen/sp16" />
+    </LinearLayout>
+
+    <!-- 计时 -->
+    <TextView
+        android:id="@+id/port_tv_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/ll_sudu"
+        android:layout_centerHorizontal="true"
+        android:includeFontPadding="false"
+        android:text="@string/txt_map_time_num"
+        android:textColor="@color/accent"
+        android:textSize="@dimen/sp46" />
+
+    <!-- 极速 / 里程 / 海拔 -->
+    <LinearLayout
+        android:id="@+id/port_ll_stats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/port_sv_speedometer"
+        android:layout_marginTop="@dimen/dp28"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/port_tv_maxspeed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:lines="1"
+                android:text="@string/zero"
+                android:textColor="@color/text_white"
+                android:textSize="@dimen/sp20" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp5"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/max_speed"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp10" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/port_tv_mileage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:lines="1"
+                android:text="@string/zero00"
+                android:textColor="@color/text_white"
+                android:textSize="@dimen/sp20" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp5"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/txt_myline_km"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp10" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/port_tv_altitude"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:lines="1"
+                android:text="@string/zero"
+                android:textColor="@color/text_white"
+                android:textSize="@dimen/sp20" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp5"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/altitude_height"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp10" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 加速成绩（默认隐藏，点齿轮切换；对应原版 layout_ride_app_accelerate） -->
+    <FrameLayout
+        android:id="@+id/ll_accelerate_wrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/port_ll_stats"
+        android:layout_marginTop="@dimen/dp10"
+        android:visibility="gone">
+
+        <include
+            android:id="@+id/ll_accelerate"
+            layout="@layout/view_accelerate_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </FrameLayout>
+    <!-- 当前时间 + 田字 G 值 -->
+    <LinearLayout
+        android:id="@+id/port_clock_grow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/ll_accelerate_wrap"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/dp26"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/dp24"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/port_tv_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="00:00:00"
+                android:textColor="@color/text_white"
+                android:textSize="@dimen/sp28" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp4"
+                android:text="当前时间"
+                android:textColor="@color/text_gray"
+                android:textSize="@dimen/sp10" />
+        </LinearLayout>
+
+        <com.ninebot.speedometer.view.GMeterView
+            android:id="@+id/home_gmeter"
+            android:layout_width="@dimen/dp96"
+            android:layout_height="@dimen/dp96" />
+    </LinearLayout>
+
+    <!-- 底部：停止按钮 -->
+    <com.example.liquidglass.LiquidGlassView
+        android:id="@+id/port_rl_riding_stop"
+        android:layout_width="@dimen/dp72"
+        android:layout_height="@dimen/dp72"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/dp26">
+
+        <com.ninebot.speedometer.view.PlayPauseView
+            android:id="@+id/iv_play_pause"
+            android:layout_width="@dimen/dp22"
+            android:layout_height="@dimen/dp22"
+            android:layout_gravity="center" />
+    </com.example.liquidglass.LiquidGlassView>
+
+    
+
+<!-- 底部：归零（原地图按钮） -->
+    <com.example.liquidglass.LiquidGlassView
+        android:id="@+id/port_iv_map"
+        android:layout_width="@dimen/dp48"
+        android:layout_height="@dimen/dp48"
+        android:layout_alignTop="@id/port_rl_riding_stop"
+        android:layout_marginStart="@dimen/dp42"
+        android:layout_marginTop="@dimen/dp13"
+        android:layout_toEndOf="@id/port_rl_riding_stop">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:padding="@dimen/dp14"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_route" />
+    </com.example.liquidglass.LiquidGlassView>
+
+    
+
+<!-- 底部：设置 -->
+    <com.example.liquidglass.LiquidGlassView
+        android:id="@+id/port_iv_setting"
+        android:layout_width="@dimen/dp48"
+        android:layout_height="@dimen/dp48"
+        android:layout_alignTop="@id/port_rl_riding_stop"
+        android:layout_marginTop="@dimen/dp13"
+        android:layout_marginEnd="@dimen/dp42"
+        android:layout_toStartOf="@id/port_rl_riding_stop">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:padding="@dimen/dp14"
+            android:scaleType="fitCenter"
+            android:src="@drawable/icon_riding_setting" />
+    </com.example.liquidglass.LiquidGlassView>
+
+        </RelativeLayout>
+
+                <RelativeLayout
+            android:id="@+id/page_route"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:id="@+id/route_header"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp56"
+                android:layout_marginTop="@dimen/dp6"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/dp16"
+                android:paddingEnd="@dimen/dp16">
+
+                <com.ninebot.speedometer.view.BackArrowView
+                    android:id="@+id/route_back"
+                    android:layout_width="@dimen/dp40"
+                    android:layout_height="@dimen/dp40"
+                    android:background="@drawable/bg_round_dark"
+                    app:arrowColor="@color/d_text" />
+
+                <TextView
+                    android:id="@+id/route_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/dp10"
+                    android:text="路线"
+                    android:textColor="@color/d_text"
+                    android:textSize="@dimen/sp18"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ScrollView
+                android:id="@+id/route_list_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@id/route_header"
+                android:paddingStart="@dimen/dp16"
+                android:paddingEnd="@dimen/dp16">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/route_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/tv_route_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:padding="@dimen/dp24"
+                        android:text="还没有路线 · 在仪表页点开始记录"
+                        android:textColor="@color/text_gray"
+                        android:textSize="@dimen/sp13" />
+                </LinearLayout>
+            </ScrollView>
+
+            <LinearLayout
+                android:id="@+id/route_detail"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@id/route_header"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.ninebot.speedometer.view.RouteView
+                    android:id="@+id/route_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tv_route_detail_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="@dimen/dp16"
+                    android:textColor="@color/d_sub"
+                    android:textSize="@dimen/sp13" />
+            </LinearLayout>
+        </RelativeLayout>
+    </com.ninebot.speedometer.view.SwipePager>
+
+<!-- iOS 26 Liquid Glass 风格悬浮底栏 -->
+
+    
+</RelativeLayout>

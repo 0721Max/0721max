@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="84dp" android:height="84dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <!-- 后轮 -->
+    <path android:fillColor="#1A1A1A" android:pathData="M14,47 m-8.5,0 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0"/>
+    <path android:fillColor="#4A4A4A" android:pathData="M14,47 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0"/>
+    <!-- 前轮 -->
+    <path android:fillColor="#1A1A1A" android:pathData="M50,47 m-8.5,0 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0"/>
+    <path android:fillColor="#4A4A4A" android:pathData="M50,47 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0"/>
+    <!-- 后车身 -->
+    <path android:fillColor="#2E2E2E" android:pathData="M8,38 L26,34 L32,26 L22,24 L12,29 Z"/>
+    <!-- 坐垫 -->
+    <path android:fillColor="#111111" android:pathData="M16,20 Q22,18 30,20 L30,25 Q22,26 16,25 Z"/>
+    <!-- 脚踏 -->
+    <path android:fillColor="#404040" android:pathData="M26,39 L42,39 L42,45 L26,45 Z"/>
+    <!-- 前挡板 -->
+    <path android:fillColor="#2E2E2E" android:pathData="M40,45 L49,22 L55,22 L47,45 Z"/>
+    <!-- 车把 -->
+    <path android:fillColor="#00000000" android:strokeColor="#1A1A1A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M52,22 L56,16"/>
+    <path android:fillColor="#00000000" android:strokeColor="#1A1A1A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M51,15 L60,15"/>
+    <!-- 大灯 -->
+    <path android:fillColor="#FFCE00" android:pathData="M56,24 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"/>
+</vector>
