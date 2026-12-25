@@ -5,6 +5,10 @@
 
 > 当前版本：1.17（versionCode 126）
 
+![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
+
+GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物在 Actions → 最新一次 **Build APK** 的 **Artifacts** 里下载（`NinebotSpeedometer-apk` 压缩包）。也可以在 Actions 页面点 **Run workflow** 手动触发；推送 tag 时会自动附加到 Release。
+
 ## 功能
 
 ### 码表主界面
