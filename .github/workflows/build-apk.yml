@@ -19,15 +19,36 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Locate Android SDK
+        shell: bash
+        run: |
+          SDK=""
+          for d in "$ANDROID_HOME" "$ANDROID_SDK_ROOT" /usr/local/lib/android/sdk; do
+            if [ -n "$d" ] && [ -d "$d" ]; then SDK="$d"; break; fi
+          done
+          echo "Android SDK: $SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+
+          SDKMGR=""
+          for p in "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/cmdline-tools/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"; do
+            if [ -x "$p" ]; then SDKMGR="$p"; break; fi
+          done
+          if [ -z "$SDKMGR" ] && command -v sdkmanager >/dev/null 2>&1; then
+            SDKMGR=$(command -v sdkmanager)
+          fi
+          echo "SDKMGR=$SDKMGR" >> "$GITHUB_ENV"
+          echo "sdkmanager: $SDKMGR"
+          ls -d "$SDK"/build-tools/* 2>/dev/null || true
+          ls -d "$SDK"/platforms/* 2>/dev/null || true
 
       - name: Install Android platform 23
+        shell: bash
         run: |
-          if command -v sdkmanager >/dev/null 2>&1; then
-            sdkmanager "platforms;android-23"
+          if [ -n "$SDKMGR" ]; then
+            yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+            "$SDKMGR" "platforms;android-23"
           else
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-23"
+            echo "::error::未找到 sdkmanager"; exit 1
           fi
 
       - name: Download r8
@@ -36,20 +57,18 @@ jobs:
             "https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.2.47/r8-8.2.47.jar"
 
       - name: Resolve tool paths
+        shell: bash
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)
-          if [ -z "$BT" ]; then
-            if command -v sdkmanager >/dev/null 2>&1; then
-              sdkmanager "build-tools;29.0.3"
-            else
-              "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;29.0.3"
-            fi
+          if [ -z "$BT" ] && [ -n "$SDKMGR" ]; then
+            "$SDKMGR" "build-tools;29.0.3"
             BT="$ANDROID_HOME/build-tools/29.0.3"
           fi
           echo "BT=$BT" >> "$GITHUB_ENV"
           echo "AJAR=$ANDROID_HOME/platforms/android-23/android.jar" >> "$GITHUB_ENV"
           echo "R8=$RUNNER_TEMP/r8.jar" >> "$GITHUB_ENV"
           echo "build-tools: $BT"
+          ls -l "$ANDROID_HOME/platforms/android-23/android.jar"
 
       - name: Generate temporary signing key
         working-directory: offline
