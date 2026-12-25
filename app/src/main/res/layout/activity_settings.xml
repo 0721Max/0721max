@@ -613,6 +613,33 @@
                     android:textSize="@dimen/sp12" />
             </LinearLayout>
 
+            <!-- 免责声明 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp16"
+                android:background="@drawable/bg_card_dark"
+                android:orientation="vertical"
+                android:padding="@dimen/dp16">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="免责声明"
+                    android:textColor="@color/d_text"
+                    android:textSize="@dimen/sp17"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/dp10"
+                    android:lineSpacingExtra="@dimen/dp3"
+                    android:text="本应用为个人学习与交流项目，非官方应用，与九号公司、小牛电动、极核等品牌及其关联公司没有任何关系；应用内出现的品牌、车型名称、商标及车型图片版权归各自权利人所有。&#10;&#10;速度、定位、轨迹、里程、海拔、加速度等数据由手机 GPS 与传感器估算，可能存在误差或延迟，仅供参考，不能作为行车安全、事故认定或任何专业用途的依据。&#10;&#10;骑行请遵守交通法规，佩戴安全头盔，注意路况。使用本应用产生的一切后果由使用者自行承担。&#10;&#10;地图瓦片数据来源于高德地图，版权归高德所有。"
+                    android:textColor="@color/d_sub"
+                    android:textSize="@dimen/sp12" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
