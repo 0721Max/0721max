@@ -10,8 +10,8 @@ android {
         applicationId "com.ninebot.speedometer"
         minSdk 24
         targetSdk 34
-        versionCode 132
-        versionName "1.0"
+        versionCode 133
+        versionName "1.1"
     }
 
     buildTypes {
@@ -27,4 +27,5 @@ android {
 
 dependencies {
     implementation 'com.github.QWEA0:liquidglass:v2.0.11'
+    implementation 'com.amap.api:location:6.4.5'
 }

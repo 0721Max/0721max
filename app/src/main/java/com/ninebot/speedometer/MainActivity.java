@@ -271,6 +271,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private boolean mSensorsRegistered;
     private boolean mLocationRequested;
     private boolean mGpsFastMode;
+    private com.amap.api.location.AMapLocationClient mAmapClient;
+    private boolean mAmapReady;
+    private boolean mAmapErrorShown;
     private boolean mForeground;
     private long mSearchStartElapsed;
     private long mLastSearchKick;
@@ -848,6 +851,87 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         }
     }
 
+    /** 初始化高德定位客户端（高精度 + 传感器 + WiFi 辅助，参考摩托邦配置） */
+    private boolean initAmapLocation() {
+        if (mAmapClient != null) {
+            return true;
+        }
+        try {
+            com.amap.api.location.AMapLocationClient.updatePrivacyShow(this, true, true);
+            com.amap.api.location.AMapLocationClient.updatePrivacyAgree(this, true);
+            mAmapClient = new com.amap.api.location.AMapLocationClient(getApplicationContext());
+            com.amap.api.location.AMapLocationClientOption opt =
+                    new com.amap.api.location.AMapLocationClientOption();
+            opt.setNeedAddress(false);
+            opt.setSensorEnable(true);
+            opt.setWifiScan(true);
+            opt.setOnceLocation(false);
+            opt.setOnceLocationLatest(false);
+            opt.setLocationCacheEnable(false);
+            opt.setMockEnable(false);
+            opt.setLocationMode(
+                    com.amap.api.location.AMapLocationClientOption.AMapLocationMode.Hight_Accuracy);
+            opt.setInterval(Math.max(500L, mRefreshMs));
+            mAmapClient.setLocationOption(opt);
+            mAmapClient.setLocationListener(new com.amap.api.location.AMapLocationListener() {
+                @Override
+                public void onLocationChanged(com.amap.api.location.AMapLocation am) {
+                    handleAmapLocation(am);
+                }
+            });
+            return true;
+        } catch (Throwable t) {
+            mAmapClient = null;
+            return false;
+        }
+    }
+
+    private void handleAmapLocation(com.amap.api.location.AMapLocation am) {
+        if (am == null) {
+            return;
+        }
+        if (am.getErrorCode() != 0) {
+            if (!mAmapErrorShown) {
+                mAmapErrorShown = true;
+                toast("高德定位异常：" + am.getErrorInfo() + "，已切换系统定位");
+            }
+            mAmapReady = false;
+            if (mLocationManager != null) {
+                requestSystemProviders(200L);
+            }
+            return;
+        }
+        am.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+        onLocationChanged(am);
+    }
+
+    /** 系统定位请求（高德不可用或出错时兜底） */
+    private void requestSystemProviders(long gpsMinMs) {
+        if (mLocationManager == null) {
+            return;
+        }
+        try {
+            if (mLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
+                        gpsMinMs, 0f, this, Looper.getMainLooper());
+            }
+            if (mLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER,
+                        NET_INTERVAL_MS, 0f, this, Looper.getMainLooper());
+            }
+            java.util.List<String> providers = mLocationManager.getAllProviders();
+            if (providers != null && providers.contains("fused")) {
+                mLocationManager.requestLocationUpdates("fused",
+                        gpsMinMs, 0f, this, Looper.getMainLooper());
+            }
+            if (providers != null && providers.contains(LocationManager.PASSIVE_PROVIDER)) {
+                mLocationManager.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER,
+                        0L, 0f, this, Looper.getMainLooper());
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** 重新触发寻星：清掉并重新请求各 provider，同时注入 AGPS 数据 */
     private void restartLocationSearch() {
         restartLocationSearch(true);
@@ -864,6 +948,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                         "force_xtra_injection", null);
                 mLocationManager.sendExtraCommand(LocationManager.GPS_PROVIDER,
                         "force_time_injection", null);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (mAmapClient != null) {
+            try {
+                mAmapClient.stopLocation();
+                mAmapReady = true;
+                mAmapClient.startLocation();
             } catch (Throwable ignored) {
             }
         }
@@ -1436,27 +1528,18 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 mLocationManager.addGpsStatusListener(mGpsStatusListener);
             } catch (Throwable ignored) {
             }
-            // 寻星阶段用 200ms 请求（更快拿到首批定位），锁定后恢复常规间隔
-            long fastMs = 200L;
-            if (mLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
-                        fastMs, 0f, this, Looper.getMainLooper());
-            }
-            if (mLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER,
-                        NET_INTERVAL_MS, 0f, this, Looper.getMainLooper());
-            }
-            try {
-                java.util.List<String> providers = mLocationManager.getAllProviders();
-                if (providers != null && providers.contains("fused")) {
-                    mLocationManager.requestLocationUpdates("fused",
-                            fastMs, 0f, this, Looper.getMainLooper());
+            // 优先用高德定位（高精度 + 传感器 + WiFi 辅助）；初始化失败再用系统定位
+            mAmapReady = false;
+            if (initAmapLocation()) {
+                try {
+                    mAmapClient.startLocation();
+                    mAmapReady = true;
+                } catch (Throwable t) {
+                    mAmapReady = false;
                 }
-                if (providers != null && providers.contains(LocationManager.PASSIVE_PROVIDER)) {
-                    mLocationManager.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER,
-                            0L, 0f, this, Looper.getMainLooper());
-                }
-            } catch (Throwable ignored) {
+            }
+            if (!mAmapReady) {
+                requestSystemProviders(200L);
             }
             mLocationRequested = true;
             mLocationInterval = mRefreshMs;
@@ -1485,18 +1568,39 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             mock = loc.isFromMockProvider();
         } catch (Throwable ignored) {
         }
+        if (loc instanceof com.amap.api.location.AMapLocation) {
+            try {
+                mock = ((com.amap.api.location.AMapLocation) loc).isMock();
+            } catch (Throwable ignored) {
+            }
+        }
         if (mock) {
             return;
         }
+        // 自适应门槛：机型基准与本机近期 GNSS 实际精度取较大者
+        float goodThreshold = goodAccuracyThreshold();
         String provider = loc.getProvider();
         boolean isGps = LocationManager.GPS_PROVIDER.equals(provider)
                 || "fused".equals(provider);
         boolean isNetwork = LocationManager.NETWORK_PROVIDER.equals(provider);
+        if (loc instanceof com.amap.api.location.AMapLocation) {
+            com.amap.api.location.AMapLocation am =
+                    (com.amap.api.location.AMapLocation) loc;
+            int lt = am.getLocationType();
+            if (lt == com.amap.api.location.AMapLocation.LOCATION_TYPE_GPS) {
+                isGps = true;
+                isNetwork = false;
+            } else if (acc > 0f && acc <= goodThreshold && acc <= 50f) {
+                isGps = true;
+                isNetwork = false;
+            } else {
+                isGps = false;
+                isNetwork = true;
+            }
+        }
         if (isGps) {
             recordAccuracy(acc);
         }
-        // 自适应门槛：机型基准与本机近期 GNSS 实际精度取较大者
-        float goodThreshold = goodAccuracyThreshold();
         boolean goodFix = isGps && acc <= goodThreshold;
         // 参考摩托邦「高精度」模式：GPS 丢失超过 5 秒时用网络/基站定位兜底（≤100m），
         // 只参与位置/轨迹，不参与测速/里程
@@ -1516,17 +1620,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             long nowMs = SystemClock.elapsedRealtime();
             if (mGpsFastMode) {
                 mGpsFastMode = false;
-                try {
-                    if (mLocationManager != null) {
-                        mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
-                                mRefreshMs, 0f, this, Looper.getMainLooper());
-                        java.util.List<String> ps = mLocationManager.getAllProviders();
-                        if (ps != null && ps.contains("fused")) {
-                            mLocationManager.requestLocationUpdates("fused",
-                                    mRefreshMs, 0f, this, Looper.getMainLooper());
-                        }
-                    }
-                } catch (Throwable ignored) {
+                if (!mAmapReady) {
+                    requestSystemProviders(mRefreshMs);
                 }
             }
             if (mDriftHasPrev) {
@@ -2663,25 +2758,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         registerSensors();
         if (mLocationManager != null
                 && (!mLocationRequested || mLocationInterval != mRefreshMs)) {
-            try {
-                mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
-                        mRefreshMs, 0f, this, Looper.getMainLooper());
-                try {
-                    java.util.List<String> providers = mLocationManager.getAllProviders();
-                    if (providers != null && providers.contains("fused")) {
-                        mLocationManager.requestLocationUpdates("fused",
-                                mRefreshMs, 0f, this, Looper.getMainLooper());
-                    }
-                    if (providers != null && providers.contains(LocationManager.PASSIVE_PROVIDER)) {
-                        mLocationManager.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER,
-                                0L, 0f, this, Looper.getMainLooper());
-                    }
-                } catch (Throwable ignored) {
-                }
-                mLocationRequested = true;
-                mLocationInterval = mRefreshMs;
-            } catch (Throwable ignored) {
-            }
+            restartLocationSearch(false);
         }
     }
 
@@ -2698,6 +2775,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         mHandler.removeCallbacksAndMessages(null);
         mSpeedHandler.removeCallbacksAndMessages(null);
         stopOverSpeedFlash();
+        if (mAmapClient != null) {
+            try {
+                mAmapClient.stopLocation();
+                mAmapClient.onDestroy();
+            } catch (Throwable ignored) {
+            }
+            mAmapClient = null;
+        }
         if (!mAlwaysBackground) {
             stopRideService();
         }

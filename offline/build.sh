@@ -18,14 +18,14 @@ sed 's/^package com\.ninebot\.speedometer;/package com.example.liquidglass;/' \
     gen/com/ninebot/speedometer/R.java > gen/com/example/liquidglass/R.java
 
 echo "[2/5] ecj 编译 Java"
-CP="$AJAR:libs/liquidglass.jar:libs/kotlin-stdlib-2.0.21.jar:libs/annotations-13.0.jar"
+CP="$AJAR:libs/liquidglass.jar:libs/kotlin-stdlib-2.0.21.jar:libs/annotations-13.0.jar:libs/amap-location.jar"
 javac -source 8 -target 8 -nowarn -Xlint:none -bootclasspath $AJAR -cp "$CP" \
     -d classes $(find gen src -name "*.java")
 
 echo "[3/5] d8 转 dex"
 java -cp $R8 com.android.tools.r8.D8 --lib $AJAR --min-api 21 --output . \
     $(find classes -name "*.class") \
-    libs/liquidglass.jar libs/kotlin-stdlib-2.0.21.jar libs/annotations-13.0.jar
+    libs/liquidglass.jar libs/kotlin-stdlib-2.0.21.jar libs/annotations-13.0.jar libs/amap-location.jar
 
 
 echo "[4/5] 打包 + 对齐"

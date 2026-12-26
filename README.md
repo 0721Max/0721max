@@ -3,7 +3,7 @@
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用（应用名：速度表）。
 纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 首个正式版本：1.0（versionCode 132）
+> 当前版本：1.1（versionCode 133）
 
 ![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
 
@@ -45,6 +45,13 @@ GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物�
 - 深色主题（统一深色 UI）
 
 ## 定位
+
+- 优先使用 **高德定位 SDK 6.4.5**（高精度模式 + 传感器 + WiFi 扫描辅助，参考摩托邦配置）；初始化失败/报错时自动回退系统定位
+- 定位请求：GPS 丢失 >5s 时用网络/基站定位兜底（≤100m，仅位置/轨迹，不参与测速）
+- 开始记录前检查稳定性（无定位 / 精度差 / 卫星<4 / 漂移过大），可等待稳定或继续
+- 过滤模拟定位；自适应精度门槛（按机型 + 近期 GNSS 精度中位数）
+- 多普勒（Location.getSpeed）速度 70% + 位置差分 30%，按机型微调
+
 - 仅使用系统定位：GPS + 网络 + 系统 `fused` 提供者（存在时），1s 网络兜底
 - 自适应精度门槛（按机型 + 近期 GNSS 精度中位数动态调整）
 - 多普勒（`Location.getSpeed`）速度 70% + 位置差分 30%，按机型微调
