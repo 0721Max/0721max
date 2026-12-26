@@ -208,6 +208,15 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 mTvClock.setText(new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault())
                         .format(new java.util.Date()));
             }
+            // 前台且长时间没有定位：每 12 秒重新触发一次寻星
+            if (mForeground && mLocationManager != null && mLocationRequested) {
+                long now = SystemClock.elapsedRealtime();
+                boolean noFix = mLastFixElapsed <= 0
+                        || now - mLastFixElapsed > 10000L;
+                if (noFix && now - mLastSearchKick > 12000L) {
+                    restartLocationSearch(false);
+                }
+            }
             updateTime();
             if (mDeveloperMode) {
                 updateBadgeLast();
@@ -261,6 +270,10 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private boolean mTiltApplied;
     private boolean mSensorsRegistered;
     private boolean mLocationRequested;
+    private boolean mGpsFastMode;
+    private boolean mForeground;
+    private long mSearchStartElapsed;
+    private long mLastSearchKick;
     private long mLocationInterval = -1L;
     private String mRideServiceState;
     private int mRouteListVersion = -1;
@@ -459,6 +472,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         applyModel();
         if (mGpsBadge != null) {
             mGpsBadge.setVisibility(View.INVISIBLE);
+            mGpsBadge.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    restartLocationSearch();
+                }
+            });
         }
 
         // 原版 App 用的是 DIN 系列（classes2.dex 里引用 DIN-Bold/Medium/Regular）
@@ -826,6 +845,35 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             Window w = getWindow();
             w.getClass().getMethod("setFrameRate", float.class).invoke(w, 120f);
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** 重新触发寻星：清掉并重新请求各 provider，同时注入 AGPS 数据 */
+    private void restartLocationSearch() {
+        restartLocationSearch(true);
+    }
+
+    private void restartLocationSearch(boolean showToast) {
+        if (mLocationManager != null) {
+            try {
+                mLocationManager.removeUpdates(this);
+            } catch (Throwable ignored) {
+            }
+            try {
+                mLocationManager.sendExtraCommand(LocationManager.GPS_PROVIDER,
+                        "force_xtra_injection", null);
+                mLocationManager.sendExtraCommand(LocationManager.GPS_PROVIDER,
+                        "force_time_injection", null);
+            } catch (Throwable ignored) {
+            }
+        }
+        mLocationRequested = false;
+        mLocationInterval = -1L;
+        mLastSearchKick = SystemClock.elapsedRealtime();
+        mGpsFastMode = true;
+        requestLocation();
+        if (showToast) {
+            toast("正在重新寻星…");
         }
     }
 
@@ -1358,9 +1406,27 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             toast("定位模式不是高精度，建议在系统定位设置里开启");
         }
         try {
-            Location cached = mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-            if (cached == null) {
-                cached = mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            mSearchStartElapsed = SystemClock.elapsedRealtime();
+            mGpsFastMode = true;
+            // 触发 AGPS XTRA / 时间注入，加快首次定位（部分老机型有效）
+            try {
+                mLocationManager.sendExtraCommand(LocationManager.GPS_PROVIDER,
+                        "force_xtra_injection", null);
+                mLocationManager.sendExtraCommand(LocationManager.GPS_PROVIDER,
+                        "force_time_injection", null);
+            } catch (Throwable ignored) {
+            }
+            // 尽量从各 provider 的最近缓存里捞一个最新的位置，先让界面有数据
+            Location cached = null;
+            for (String prov : new String[]{LocationManager.GPS_PROVIDER, "fused",
+                    LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER}) {
+                try {
+                    Location l = mLocationManager.getLastKnownLocation(prov);
+                    if (l != null && (cached == null || l.getTime() > cached.getTime())) {
+                        cached = l;
+                    }
+                } catch (Throwable ignored) {
+                }
             }
             if (cached != null) {
                 mLastLocation = cached;
@@ -1370,9 +1436,11 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 mLocationManager.addGpsStatusListener(mGpsStatusListener);
             } catch (Throwable ignored) {
             }
+            // 寻星阶段用 200ms 请求（更快拿到首批定位），锁定后恢复常规间隔
+            long fastMs = 200L;
             if (mLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                 mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
-                        mRefreshMs, 0f, this, Looper.getMainLooper());
+                        fastMs, 0f, this, Looper.getMainLooper());
             }
             if (mLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                 mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER,
@@ -1382,7 +1450,11 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 java.util.List<String> providers = mLocationManager.getAllProviders();
                 if (providers != null && providers.contains("fused")) {
                     mLocationManager.requestLocationUpdates("fused",
-                            mRefreshMs, 0f, this, Looper.getMainLooper());
+                            fastMs, 0f, this, Looper.getMainLooper());
+                }
+                if (providers != null && providers.contains(LocationManager.PASSIVE_PROVIDER)) {
+                    mLocationManager.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER,
+                            0L, 0f, this, Looper.getMainLooper());
                 }
             } catch (Throwable ignored) {
             }
@@ -1442,6 +1514,21 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         }
         if (goodFix) {
             long nowMs = SystemClock.elapsedRealtime();
+            if (mGpsFastMode) {
+                mGpsFastMode = false;
+                try {
+                    if (mLocationManager != null) {
+                        mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
+                                mRefreshMs, 0f, this, Looper.getMainLooper());
+                        java.util.List<String> ps = mLocationManager.getAllProviders();
+                        if (ps != null && ps.contains("fused")) {
+                            mLocationManager.requestLocationUpdates("fused",
+                                    mRefreshMs, 0f, this, Looper.getMainLooper());
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
             if (mDriftHasPrev) {
                 long dtMs = nowMs - mDriftPrevElapsed;
                 if (dtMs >= 300L) {
@@ -1716,6 +1803,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
     @Override
     public void onProviderEnabled(String provider) {
+        if (LocationManager.GPS_PROVIDER.equals(provider)) {
+            restartLocationSearch(false);
+        }
     }
 
     @Override
@@ -2567,6 +2657,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     protected void onResume() {
         super.onResume();
         mRefreshMs = getSpeedRefreshMs();
+        mForeground = true;
         applySettings();
         refreshRoutePage();
         registerSensors();
@@ -2581,6 +2672,10 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                         mLocationManager.requestLocationUpdates("fused",
                                 mRefreshMs, 0f, this, Looper.getMainLooper());
                     }
+                    if (providers != null && providers.contains(LocationManager.PASSIVE_PROVIDER)) {
+                        mLocationManager.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER,
+                                0L, 0f, this, Looper.getMainLooper());
+                    }
                 } catch (Throwable ignored) {
                 }
                 mLocationRequested = true;
@@ -2593,6 +2688,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @Override
     protected void onPause() {
         super.onPause();
+        mForeground = false;
         // 传感器不在 onPause 注销：后台记录时仍需加速度计做静止判定
     }
 
