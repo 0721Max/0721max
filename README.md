@@ -1,7 +1,7 @@
 # 速度表 · NinebotSpeedometer
 
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用（应用名：速度表）。
-纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
+纯 Java + 原生 View 实现；定位默认使用 **高德定位 SDK**（可切换回系统定位），无 Google 服务依赖；既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
 > 当前版本：1.2（versionCode 134）
 
@@ -40,8 +40,7 @@ GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物�
 
 ### 其他
 - 设置可切换**定位方式**：高德定位（默认）/ 系统定位
-- 应用内**检查更新**：读取 GitHub 最新 Release，可下载并安装 APK
-
+- 应用内**检查更新**：读取 GitHub 最新 Release，可下载并安装 APK（设置 → 检查更新）
 - 启动页停留 1 秒后进入主界面
 - 后台始终运行开关（前台服务常驻）+ 后台权限申请（通知/后台定位/忽略电池优化）
 - 设置顶部作者主页（抖音号 1314.520xyz）
@@ -55,9 +54,9 @@ GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物�
 - 过滤模拟定位；自适应精度门槛（按机型 + 近期 GNSS 精度中位数）
 - 多普勒（Location.getSpeed）速度 70% + 位置差分 30%，按机型微调
 
-- 仅使用系统定位：GPS + 网络 + 系统 `fused` 提供者（存在时），1s 网络兜底
-- 自适应精度门槛（按机型 + 近期 GNSS 精度中位数动态调整）
-- 多普勒（`Location.getSpeed`）速度 70% + 位置差分 30%，按机型微调
+- **设置 → 定位方式** 可在「高德定位 / 系统定位」间切换
+- 系统定位模式：GPS + 网络 + `fused` + passive 多源，AGPS 注入，1s 网络兜底
+- 寻星加速：首次定位前 200ms 高频请求、无定位 12 秒自动重试、点击 GPS 图标手动重寻星
 - 过滤模拟定位；GPS 丢失 >5s 时允许 ≤100m 网络兜底点参与轨迹（不参与测速）
 
 ## 目录结构
@@ -99,6 +98,7 @@ sh build.sh
 - 液态玻璃控件：[QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)（MIT）
 - 地图渲染：[Leaflet](https://leafletjs.com/)（BSD-2-Clause），底图瓦片 © 高德地图
 - Kotlin stdlib（Apache-2.0）
+- 定位：[高德定位 SDK](https://lbs.amap.com/) 6.4.5（遵循高德开放平台服务条款；Key 绑定包名+签名）
 - 原始骑行码表 UI 思路来自「摩托邦」App 页面；本项目为独立重写，仅供学习交流，请勿商用。九号、小牛、极核等商标归各自公司所有。
 
 ## 免责声明
