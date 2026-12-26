@@ -283,6 +283,11 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private boolean mWarnedLocMode;
     private long mLastFixElapsed;
     private float mLastAccuracy;
+    private double mDriftPrevLat, mDriftPrevLng;
+    private long mDriftPrevElapsed;
+    private boolean mDriftHasPrev;
+    private float mLastDriftSpeedKmh;
+    private long mLastDriftElapsed;
     private final android.location.GpsStatus.Listener mGpsStatusListener =
             new android.location.GpsStatus.Listener() {
                 @Override
@@ -554,49 +559,24 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             stop.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    mRecording = !mRecording;
-                    if (mRecording) {
-                        mSecondsAtStart = mSeconds;
-                        mRecordStartElapsed = SystemClock.elapsedRealtime();
-                        mRecordStartWall = System.currentTimeMillis();
-                        mSessionMaxSpeed = 0f;
-                        mSessionMaxG = 0f;
-                        mSessionHasAltitude = false;
-                        mSessionVehicle = "九号 " + (mModelName == null ? "" : mModelName);
-                        RouteStore.startNewSession();
-                        startRideService("recording");
-                    } else {
-                        if (mAlwaysBackground) {
-                            startRideService("bg");
-                        } else {
-                            stopRideService();
+                    if (!mRecording) {
+                        String reason = gpsInstabilityReason();
+                        if (reason != null) {
+                            UiDialog.confirm(MainActivity.this, "定位尚未稳定",
+                                    reason + "\n\n建议等待卫星信号稳定后再开始记录；继续使用可能导致速度、里程和轨迹不准确。",
+                                    "等待稳定", "继续使用",
+                                    new UiDialog.OnConfirm() {
+                                        @Override
+                                        public void run() {
+                                            startRecordingSession();
+                                        }
+                                    });
+                            return;
                         }
-                        mLastSaveOk = RouteStore.finishSession(mRecordStartWall, mSeconds,
-                                mSessionMaxSpeed, mSessionMaxG,
-                                mSessionAltMin, mSessionAltMax, mSessionHasAltitude,
-                                mSessionVehicle) != null;
-                        refreshRoutePage();
-                        // 记录结束：主界面会话数据清零（时间 / 极速 / 里程 / 海拔 / 会话统计）
-                        mSeconds = 0;
-                        mSecondsAtStart = 0;
-                        mRecordStartElapsed = 0;
-                        mMaxSpeedKmh = 0f;
-                        mTripKm = 0f;
-                        mSessionMaxSpeed = 0f;
-                        mSessionMaxG = 0f;
-                        mSessionHasAltitude = false;
-                        mAutoPaused = false;
-                        mStillTicks = 0;
-                        mHasAltitude = false;
-                        mAltitude = 0f;
-                        mBaseAltitude = 0f;
-                        mAltInit = false;
-                        updateTime();
-                        render();
+                        startRecordingSession();
+                    } else {
+                        stopRecordingSession();
                     }
-                    syncPlayUi();
-                    toast(mRecording ? "开始记录" : (mLastSaveOk ? "已停止记录 · 已保存路线" : "已停止记录 · 无定位未保存"));
-                    updateBadgeLast();
                 }
             });
         }
@@ -1447,8 +1427,22 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             dt = nanos > 0 ? nanos / 1e9 : (loc.getTime() - mLastLocation.getTime()) / 1000.0;
         }
         if (goodFix) {
+            long nowMs = SystemClock.elapsedRealtime();
+            if (mDriftHasPrev) {
+                long dtMs = nowMs - mDriftPrevElapsed;
+                if (dtMs >= 300L) {
+                    double driftDist = RouteStore.distance(mDriftPrevLat, mDriftPrevLng,
+                            loc.getLatitude(), loc.getLongitude());
+                    mLastDriftSpeedKmh = (float) (driftDist / (dtMs / 1000.0) * 3.6);
+                    mLastDriftElapsed = nowMs;
+                }
+            }
+            mDriftPrevLat = loc.getLatitude();
+            mDriftPrevLng = loc.getLongitude();
+            mDriftPrevElapsed = nowMs;
+            mDriftHasPrev = true;
             mLastLocation = loc;
-            mLastFixElapsed = SystemClock.elapsedRealtime();
+            mLastFixElapsed = nowMs;
             mLastAccuracy = acc;
         }
 
@@ -2263,6 +2257,80 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         if (hasFocus) {
             enterFullscreen();       // 下拉通知栏/切后台回来后恢复全屏
         }
+    }
+
+    /** 定位稳定性检查：返回不稳定原因；稳定时返回 null */
+    private String gpsInstabilityReason() {
+        long now = SystemClock.elapsedRealtime();
+        if (mLastFixElapsed <= 0) {
+            return "还没有收到卫星定位信号";
+        }
+        long age = now - mLastFixElapsed;
+        if (age > 3000L) {
+            return "卫星定位已 " + (age / 1000) + " 秒没有更新";
+        }
+        if (mLastAccuracy > goodAccuracyThreshold()) {
+            return String.format(Locale.US, "当前定位精度 ±%.0fm，信号偏弱", mLastAccuracy);
+        }
+        if (mSatVisible > 0 && mSatUsed < 4) {
+            return "可用卫星 " + mSatUsed + " 颗（至少需要 4 颗）";
+        }
+        if (mLastDriftElapsed > 0 && now - mLastDriftElapsed < 8000L
+                && mLastDriftSpeedKmh > 180f) {
+            return String.format(Locale.US, "GPS 漂移过大（等效 %.0f km/h 的位置跳动）",
+                    mLastDriftSpeedKmh);
+        }
+        return null;
+    }
+
+    private void startRecordingSession() {
+        mRecording = true;
+        mSecondsAtStart = mSeconds;
+        mRecordStartElapsed = SystemClock.elapsedRealtime();
+        mRecordStartWall = System.currentTimeMillis();
+        mSessionMaxSpeed = 0f;
+        mSessionMaxG = 0f;
+        mSessionHasAltitude = false;
+        mSessionVehicle = "九号 " + (mModelName == null ? "" : mModelName);
+        RouteStore.startNewSession();
+        startRideService("recording");
+        syncPlayUi();
+        toast("开始记录");
+        updateBadgeLast();
+    }
+
+    private void stopRecordingSession() {
+        mRecording = false;
+        if (mAlwaysBackground) {
+            startRideService("bg");
+        } else {
+            stopRideService();
+        }
+        mLastSaveOk = RouteStore.finishSession(mRecordStartWall, mSeconds,
+                mSessionMaxSpeed, mSessionMaxG,
+                mSessionAltMin, mSessionAltMax, mSessionHasAltitude,
+                mSessionVehicle) != null;
+        refreshRoutePage();
+        // 记录结束：主界面会话数据清零（时间 / 极速 / 里程 / 海拔 / 会话统计）
+        mSeconds = 0;
+        mSecondsAtStart = 0;
+        mRecordStartElapsed = 0;
+        mMaxSpeedKmh = 0f;
+        mTripKm = 0f;
+        mSessionMaxSpeed = 0f;
+        mSessionMaxG = 0f;
+        mSessionHasAltitude = false;
+        mAutoPaused = false;
+        mStillTicks = 0;
+        mHasAltitude = false;
+        mAltitude = 0f;
+        mBaseAltitude = 0f;
+        mAltInit = false;
+        updateTime();
+        render();
+        syncPlayUi();
+        toast(mLastSaveOk ? "已停止记录 · 已保存路线" : "已停止记录 · 无定位未保存");
+        updateBadgeLast();
     }
 
     private void startRideService() {
