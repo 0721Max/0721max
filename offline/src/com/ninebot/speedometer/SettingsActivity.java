@@ -154,20 +154,6 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        // 导入导出骑行记录
-        findViewById(R.id.row_export).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                exportRoutes();
-            }
-        });
-        findViewById(R.id.row_import).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                importRoutes();
-            }
-        });
-
         // 作者主页
         findViewById(R.id.row_author).setOnClickListener(new View.OnClickListener() {
             @Override

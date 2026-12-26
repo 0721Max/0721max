@@ -10,8 +10,8 @@ android {
         applicationId "com.ninebot.speedometer"
         minSdk 24
         targetSdk 34
-        versionCode 129
-        versionName "1.20"
+        versionCode 130
+        versionName "1.21"
     }
 
     buildTypes {

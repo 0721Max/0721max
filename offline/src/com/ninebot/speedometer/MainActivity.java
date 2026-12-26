@@ -264,6 +264,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private long mLocationInterval = -1L;
     private String mRideServiceState;
     private int mRouteListVersion = -1;
+    private static final int REQ_IMPORT_ROUTES = 2401;
+    private static final int REQ_EXPORT_DOC = 2402;
     private android.view.View mRouteListBound;
     private boolean mTiltPivotsReady;
     private boolean mGroupHasRing;
@@ -542,6 +544,24 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                     } else if (pager != null) {
                         pager.setCurrentPage(0, true);
                     }
+                }
+            });
+        }
+        View routeImport = view(R.id.route_import);
+        if (routeImport != null) {
+            routeImport.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    importRoutes();
+                }
+            });
+        }
+        View routeExport = view(R.id.route_export);
+        if (routeExport != null) {
+            routeExport.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    exportRoutes();
                 }
             });
         }
@@ -1891,6 +1911,87 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         requestHighRefreshRate();
         render();
         updateTime();
+    }
+
+    private void exportRoutes() {
+        RouteStore.init(this);
+        String json = RouteStore.exportJson();
+        String name = "ninebot_routes.json";
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put("_display_name", name);
+                cv.put("mime_type", "application/json");
+                cv.put("relative_path", "Download/");
+                android.net.Uri uri = getContentResolver().insert(
+                        android.net.Uri.parse("content://media/external/downloads"), cv);
+                if (uri != null) {
+                    java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+                    os.write(json.getBytes("UTF-8"));
+                    os.close();
+                    toast("已导出到 Download/" + name);
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        try {
+            Intent it = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            it.addCategory(Intent.CATEGORY_OPENABLE);
+            it.setType("application/json");
+            it.putExtra(Intent.EXTRA_TITLE, name);
+            startActivityForResult(it, REQ_EXPORT_DOC);
+        } catch (Throwable t) {
+            toast("导出失败");
+        }
+    }
+
+    private void importRoutes() {
+        RouteStore.init(this);
+        try {
+            Intent it = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            it.addCategory(Intent.CATEGORY_OPENABLE);
+            it.setType("*/*");
+            it.putExtra("android.provider.extra.INITIAL_URI",
+                    android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload"));
+            startActivityForResult(it, REQ_IMPORT_ROUTES);
+        } catch (Throwable t) {
+            toast("打开文件选择器失败");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        if (requestCode == REQ_IMPORT_ROUTES) {
+            try {
+                java.io.InputStream in = getContentResolver().openInputStream(data.getData());
+                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    bos.write(buf, 0, n);
+                }
+                in.close();
+                int added = RouteStore.importJson(new String(bos.toByteArray(), "UTF-8"));
+                refreshRoutePage();
+                toast(added > 0 ? ("已导入 " + added + " 条骑行记录") : "没有可导入的新记录");
+            } catch (Throwable t) {
+                toast("导入失败：文件格式不对");
+            }
+        } else if (requestCode == REQ_EXPORT_DOC) {
+            try {
+                java.io.OutputStream os = getContentResolver().openOutputStream(data.getData());
+                os.write(RouteStore.exportJson().getBytes("UTF-8"));
+                os.close();
+                toast("已导出骑行记录");
+            } catch (Throwable t) {
+                toast("导出失败");
+            }
+        }
     }
 
     // ---------------- 车型选择 ----------------

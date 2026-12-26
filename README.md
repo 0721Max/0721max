@@ -3,7 +3,7 @@
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用。
 纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 当前版本：1.20（versionCode 129）
+> 当前版本：1.21（versionCode 130）
 
 ![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
 
@@ -32,7 +32,7 @@ GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物�
 - 点击路线 → **高德国内栅格瓦片地图**（WebView + Leaflet，WGS84→GCJ-02 纠偏）展示轨迹：发光折线、流动虚线、起终点标签
 - 地图底部数据小窗（可折叠）：时长、最大速度、平均速度、加速 G 值、距离、海拔、点数
 - 长按路线卡片 → 确认删除
-- 路线导入导出：`settings → 导出骑行记录到 Download` / `从 Download 导入骑行记录`（JSON）
+- 路线导入导出：路线页标题栏 **导入 / 导出** 按钮（JSON，导出到 Download/ninebot_routes.json，导入默认定位 Download）
 
 ### 开发者模式
 - 可拖动的 GPS 悬浮小窗：卫星数（已用/可见）、SNR 均值/峰值、坐标、精度、刷新间隔、实际定位间隔、机型、定位模式、速度、海拔、实时加速 G 值
