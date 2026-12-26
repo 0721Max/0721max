@@ -267,6 +267,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private boolean mBaseReady;
     private int mBaseCount;
     private boolean mTiltEnabled = true;
+    private boolean mLandscape;
     private boolean mTiltApplied;
     private boolean mSensorsRegistered;
     private boolean mLocationRequested;
@@ -439,6 +440,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     }
 
     private void bindViews() {
+        mLandscape = getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         mSpeedometer = (SpeedometerView) view(R.id.port_sv_speedometer, R.id.land_sv_speedometer);
         mTvSpeed = text(R.id.port_tv_speed, R.id.land_tv_speed);
         mTvTime = text(R.id.port_tv_time, R.id.land_tv_time);
@@ -1200,7 +1203,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
     /** 参考 E300P 仪表的随动：小角度 3D 倾斜 + 轻微视差，统一枢轴，幅度足够小不会互相穿透 */
     private void applyTiltEffect() {
-        if (!mTiltEnabled) {
+        if (!mTiltEnabled || mLandscape) {
             if (mTiltApplied) {
                 resetTiltEffect();
             }
