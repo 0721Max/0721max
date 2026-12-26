@@ -60,7 +60,7 @@ public class RideService extends Service {
             }
         }
         b.setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("九号速度表")
+                .setContentTitle("速度表")
                 .setContentText(bg ? "后台常驻运行中" : "正在记录骑行数据")
                 .setContentIntent(pi)
                 .setOngoing(true)

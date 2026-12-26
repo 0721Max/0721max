@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">九号速度表</string>
+    <string name="app_name">速度表</string>
     <string name="zero">0</string>
     <string name="zero00">0.0</string>
     <string name="txt_km_h">km/h</string>
@@ -22,7 +22,7 @@
     <string name="set_perm_desc">为保障App在锁屏或后台下能正常进行骑行记录，需按引导机型操作</string>
     <string name="set_dev_mode">开发者模式</string>
     <string name="set_dev_mode_desc">打开后显示 GPS 精度、连接状态等调试信息（默认只显示信号条）</string>
-    <string name="set_footer">九号速度表 · 数据仅保存在本机</string>
+    <string name="set_footer">速度表 · 数据仅保存在本机</string>
     <string name="set_search_hint">搜索设置项</string>
     <string name="set_dark_mode">深色模式</string>
     <string name="amap_key">REPLACE_WITH_YOUR_AMAP_KEY</string>

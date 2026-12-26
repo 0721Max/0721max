@@ -1,9 +1,9 @@
-# 九号速度表 · NinebotSpeedometer
+# 速度表 · NinebotSpeedometer
 
-一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用。
+一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用（应用名：速度表）。
 纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 当前版本：1.22（versionCode 131）
+> 当前版本：1.0（versionCode 132）
 
 ![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
 
