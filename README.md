@@ -3,7 +3,7 @@
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用。
 纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 当前版本：1.18（versionCode 127）
+> 当前版本：1.19（versionCode 128）
 
 ![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
 

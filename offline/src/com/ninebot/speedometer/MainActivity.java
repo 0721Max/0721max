@@ -264,6 +264,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private long mLocationInterval = -1L;
     private String mRideServiceState;
     private int mRouteListVersion = -1;
+    private android.view.View mRouteListBound;
     private boolean mTiltPivotsReady;
     private boolean mGroupHasRing;
     private float mLastTiltNx;
@@ -1890,6 +1891,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         setContentView(R.layout.activity_main);
         bindViews();
         applySettings();
+        refreshRoutePage();
         applyArcForOrientation();
         refreshOverSpeedLayer();
         clampDevFloat();
@@ -2138,11 +2140,13 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
     private void refreshRoutePage() {
         int ver = RouteStore.getVersion();
-        if (ver == mRouteListVersion) {
+        android.widget.LinearLayout list = (android.widget.LinearLayout) view(R.id.route_list);
+        // 横竖屏切换会重新 setContentView，view 实例变了就必须重建，不能只靠版本号
+        if (ver == mRouteListVersion && list != null && list == mRouteListBound) {
             return;
         }
         mRouteListVersion = ver;
-        android.widget.LinearLayout list = (android.widget.LinearLayout) view(R.id.route_list);
+        mRouteListBound = list;
         if (list == null) {
             return;
         }
