@@ -3,7 +3,7 @@
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用（应用名：速度表）。
 纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 当前版本：1.1（versionCode 133）
+> 当前版本：1.2（versionCode 134）
 
 ![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
 
@@ -39,6 +39,9 @@ GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物�
 - 田字形 G 值图：中心小点随实时横向/纵向加速度浮动
 
 ### 其他
+- 设置可切换**定位方式**：高德定位（默认）/ 系统定位
+- 应用内**检查更新**：读取 GitHub 最新 Release，可下载并安装 APK
+
 - 启动页停留 1 秒后进入主界面
 - 后台始终运行开关（前台服务常驻）+ 后台权限申请（通知/后台定位/忽略电池优化）
 - 设置顶部作者主页（抖音号 1314.520xyz）

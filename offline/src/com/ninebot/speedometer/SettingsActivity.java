@@ -29,12 +29,15 @@ public class SettingsActivity extends Activity {
     public static final String KEY_SPEED_REFRESH = "speed_refresh_ms";
     public static final String KEY_OVERSPEED = "overspeed_kmh";
     public static final String KEY_TILT = "gauge_tilt";
+    public static final String KEY_LOCATION_MODE = "location_use_amap";
     public static final String KEY_HIDE_CLOCK_G = "hide_clock_g";
     public static final String KEY_ALWAYS_BACKGROUND = "always_background";
     private static final int REQ_PERM_NOTI = 2301;
     private static final int REQ_PERM_BG_LOC = 2302;
     private static final int REQ_IMPORT_ROUTES = 2303;
     private static final int REQ_EXPORT_DOC = 2304;
+    private long mUpdateDownloadId = -1L;
+    private android.content.BroadcastReceiver mUpdateReceiver;
 
     private SharedPreferences mPrefs;
 
@@ -161,6 +164,24 @@ public class SettingsActivity extends Activity {
                 openAuthorPage();
             }
         });
+
+        // 定位方式切换
+        findViewById(R.id.row_location_mode).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleLocationMode();
+            }
+        });
+        updateLocationModeLabel();
+
+        // 检查 GitHub 更新
+        findViewById(R.id.row_update).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                checkGithubUpdate();
+            }
+        });
+        updateVersionLabel();
 
         // 权限设置 -> 系统应用详情页
         findViewById(R.id.row_perm).setOnClickListener(new View.OnClickListener() {
@@ -304,6 +325,197 @@ public class SettingsActivity extends Activity {
             } catch (Throwable t) {
                 Toast.makeText(this, "导出失败", Toast.LENGTH_LONG).show();
             }
+        }
+    }
+
+    private void updateLocationModeLabel() {
+        android.widget.TextView tv = (android.widget.TextView) findViewById(R.id.tv_location_mode);
+        if (tv != null) {
+            tv.setText(mPrefs.getBoolean(KEY_LOCATION_MODE, true) ? "高德定位" : "系统定位");
+        }
+    }
+
+    private void toggleLocationMode() {
+        boolean now = !mPrefs.getBoolean(KEY_LOCATION_MODE, true);
+        mPrefs.edit().putBoolean(KEY_LOCATION_MODE, now).apply();
+        updateLocationModeLabel();
+        Toast.makeText(this, now ? "已切换为高德定位" : "已切换为系统定位",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void updateVersionLabel() {
+        android.widget.TextView tv = (android.widget.TextView) findViewById(R.id.tv_update_value);
+        if (tv == null) {
+            return;
+        }
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            tv.setText("当前 " + v);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void checkGithubUpdate() {
+        Toast.makeText(this, "正在检查更新…", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String tag = null;
+                String apkUrl = null;
+                String err = null;
+                try {
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(
+                            "https://api.github.com/repos/0721Max/0721max/releases/latest").openConnection();
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    conn.setRequestProperty("User-Agent", "NinebotSpeedometer");
+                    java.io.InputStream in = conn.getResponseCode() == 200
+                            ? conn.getInputStream() : conn.getErrorStream();
+                    java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        bos.write(buf, 0, n);
+                    }
+                    in.close();
+                    org.json.JSONObject o = new org.json.JSONObject(
+                            new String(bos.toByteArray(), "UTF-8"));
+                    tag = o.optString("tag_name", "");
+                    org.json.JSONArray assets = o.optJSONArray("assets");
+                    if (assets != null) {
+                        for (int i = 0; i < assets.length(); i++) {
+                            org.json.JSONObject a = assets.getJSONObject(i);
+                            if (a.optString("name", "").endsWith(".apk")) {
+                                apkUrl = a.optString("browser_download_url", null);
+                                break;
+                            }
+                        }
+                    }
+                } catch (Throwable t) {
+                    err = t.getClass().getSimpleName();
+                }
+                final String fTag = tag, fUrl = apkUrl, fErr = err;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        handleUpdateInfo(fTag, fUrl, fErr);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void handleUpdateInfo(String tag, String apkUrl, String err) {
+        if (err != null || tag == null || tag.isEmpty()) {
+            Toast.makeText(this, "检查更新失败，请检查网络", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String latest = (tag.startsWith("v") || tag.startsWith("V"))
+                ? tag.substring(1) : tag;
+        String current = "";
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            if (v != null) {
+                current = v;
+            }
+        } catch (Throwable ignored) {
+        }
+        if (!isVersionNewer(latest, current)) {
+            Toast.makeText(this, "已是最新版本 " + current, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (apkUrl == null || apkUrl.isEmpty()) {
+            Toast.makeText(this, "发现新版本 " + latest + "，但该 Release 没有 APK 附件",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        final String url = apkUrl;
+        final String ver = latest;
+        UiDialog.confirm(this, "发现新版本 " + ver,
+                "当前版本 " + current + "，是否下载并安装？",
+                "取消", "下载安装",
+                new UiDialog.OnConfirm() {
+                    @Override
+                    public void run() {
+                        downloadUpdate(url, ver);
+                    }
+                });
+    }
+
+    private static boolean isVersionNewer(String latest, String current) {
+        try {
+            String[] a = latest.split("\\.");
+            String[] b = current.split("\\.");
+            int len = Math.max(a.length, b.length);
+            for (int i = 0; i < len; i++) {
+                int x = i < a.length
+                        ? Integer.parseInt(a[i].replaceAll("[^0-9]", "")) : 0;
+                int y = i < b.length
+                        ? Integer.parseInt(b[i].replaceAll("[^0-9]", "")) : 0;
+                if (x != y) {
+                    return x > y;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private void downloadUpdate(String url, String version) {
+        try {
+            final android.app.DownloadManager dm =
+                    (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (dm == null) {
+                Toast.makeText(this, "下载服务不可用", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (mUpdateReceiver != null) {
+                try {
+                    unregisterReceiver(mUpdateReceiver);
+                } catch (Throwable ignored) {
+                }
+                mUpdateReceiver = null;
+            }
+            mUpdateReceiver = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(android.content.Context context, Intent intent) {
+                    long id = intent.getLongExtra(
+                            android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                    if (id != mUpdateDownloadId) {
+                        return;
+                    }
+                    try {
+                        android.net.Uri uri = dm.getUriForDownloadedFile(id);
+                        if (uri == null) {
+                            throw new Exception("no uri");
+                        }
+                        Intent it = new Intent(Intent.ACTION_VIEW);
+                        it.setDataAndType(uri, "application/vnd.android.package-archive");
+                        it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(it);
+                    } catch (Throwable t) {
+                        Toast.makeText(SettingsActivity.this,
+                                "安装失败，请在 Download 目录手动打开 APK",
+                                Toast.LENGTH_LONG).show();
+                    }
+                }
+            };
+            registerReceiver(mUpdateReceiver,
+                    new android.content.IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+            android.app.DownloadManager.Request req =
+                    new android.app.DownloadManager.Request(android.net.Uri.parse(url));
+            req.setTitle("速度表 " + version);
+            req.setDescription("正在下载新版本 APK");
+            req.setNotificationVisibility(
+                    android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS,
+                    "NinebotSpeedometer-update.apk");
+            mUpdateDownloadId = dm.enqueue(req);
+            Toast.makeText(this, "开始下载更新…", Toast.LENGTH_SHORT).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "下载启动失败", Toast.LENGTH_SHORT).show();
         }
     }
 

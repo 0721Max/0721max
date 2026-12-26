@@ -271,6 +271,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private boolean mSensorsRegistered;
     private boolean mLocationRequested;
     private boolean mGpsFastMode;
+    private boolean mUseAmap = true;
     private com.amap.api.location.AMapLocationClient mAmapClient;
     private boolean mAmapReady;
     private boolean mAmapErrorShown;
@@ -953,9 +954,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         }
         if (mAmapClient != null) {
             try {
-                mAmapClient.stopLocation();
-                mAmapReady = true;
-                mAmapClient.startLocation();
+                if (mUseAmap) {
+                    mAmapClient.stopLocation();
+                    mAmapReady = true;
+                    mAmapClient.startLocation();
+                } else {
+                    mAmapClient.stopLocation();
+                    mAmapReady = false;
+                }
             } catch (Throwable ignored) {
             }
         }
@@ -1530,12 +1536,17 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             }
             // 优先用高德定位（高精度 + 传感器 + WiFi 辅助）；初始化失败再用系统定位
             mAmapReady = false;
-            if (initAmapLocation()) {
+            if (mUseAmap && initAmapLocation()) {
                 try {
                     mAmapClient.startLocation();
                     mAmapReady = true;
                 } catch (Throwable t) {
                     mAmapReady = false;
+                }
+            } else if (mAmapClient != null) {
+                try {
+                    mAmapClient.stopLocation();
+                } catch (Throwable ignored) {
                 }
             }
             if (!mAmapReady) {
@@ -2005,6 +2016,19 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         mTiltEnabled = p.getBoolean(SettingsActivity.KEY_TILT, true);
         mHideClockG = p.getBoolean(SettingsActivity.KEY_HIDE_CLOCK_G, false);
         mAlwaysBackground = p.getBoolean("always_background", false);
+        boolean useAmap = p.getBoolean(SettingsActivity.KEY_LOCATION_MODE, true);
+        if (useAmap != mUseAmap) {
+            mUseAmap = useAmap;
+            mAmapErrorShown = false;
+            if (!useAmap && mAmapClient != null) {
+                try {
+                    mAmapClient.stopLocation();
+                } catch (Throwable ignored) {
+                }
+                mAmapReady = false;
+            }
+            restartLocationSearch(false);
+        }
         if (mClockGRow != null) {
             mClockGRow.setVisibility(mHideClockG ? View.GONE : View.VISIBLE);
         }
