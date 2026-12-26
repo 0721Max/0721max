@@ -851,15 +851,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     }
 
     private long getSpeedRefreshMs() {
-        int v = getSharedPreferences(SettingsActivity.PREFS, MODE_PRIVATE)
-                .getInt(SettingsActivity.KEY_SPEED_REFRESH, 400);
-        if (v < 200) {
-            v = 200;
-        }
-        if (v > 2000) {
-            v = 2000;
-        }
-        return v;
+        // 速度刷新率调节已移除，固定 400ms
+        return 400L;
     }
 
     private void addOverSpeedLayer() {

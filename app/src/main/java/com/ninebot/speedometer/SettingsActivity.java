@@ -105,38 +105,6 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        // 速度刷新率（200ms ~ 2000ms 无极调节）
-        final android.widget.TextView tvRefresh =
-                (android.widget.TextView) findViewById(R.id.tv_refresh_value);
-        android.widget.SeekBar sbRefresh = (android.widget.SeekBar) findViewById(R.id.sb_refresh);
-        int refreshMs = mPrefs.getInt(KEY_SPEED_REFRESH, 400);
-        if (refreshMs < 200) {
-            refreshMs = 200;
-        }
-        if (refreshMs > 2000) {
-            refreshMs = 2000;
-        }
-        sbRefresh.setProgress(refreshMs - 200);
-        tvRefresh.setText(refreshMs + " ms");
-        sbRefresh.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
-                int v = 200 + progress;
-                tvRefresh.setText(v + " ms");
-                if (fromUser) {
-                    mPrefs.edit().putInt(KEY_SPEED_REFRESH, v).apply();
-                }
-            }
-
-            @Override
-            public void onStartTrackingTouch(android.widget.SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(android.widget.SeekBar seekBar) {
-            }
-        });
-
         // 超速阈值（0~150 km/h，0 = 关闭）
         final android.widget.TextView tvLimit =
                 (android.widget.TextView) findViewById(R.id.tv_speed_limit_value);

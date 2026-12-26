@@ -3,7 +3,7 @@
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用。
 纯 Java + 原生 View 实现，**无地图 SDK Key、无 Google 服务依赖**，既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 当前版本：1.19（versionCode 128）
+> 当前版本：1.20（versionCode 129）
 
 ![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
 
@@ -12,7 +12,7 @@ GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物�
 ## 功能
 
 ### 码表主界面
-- 速度大数字 + 速度环（可设置 200ms~2000ms 速度刷新率，无极调节）
+- 速度大数字 + 速度环（固定 400ms GPS 刷新）
 - 骑行计时、极速、里程、海拔（GPS + 气压融合）、GPS 信号条
 - 天气图标与温度（Open-Meteo，无需 Key）、车型显示
 - **陀螺仪随动微立体**：陀螺仪 + 重力互补滤波驱动仪表环 / 速度 / 计时做轻微 3D 倾斜与视差（可在设置关闭）
