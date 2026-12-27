@@ -198,6 +198,7 @@ public final class NinebotBleManager {
     }
 
     private void status(final String message) {
+        AppLog.add("BLE", message);
         final Listener l = listener;
         if (l != null) {
             main.post(new Runnable() {
@@ -595,6 +596,7 @@ public final class NinebotBleManager {
                     if (serial.length() != 14) {
                         throw new IllegalStateException("车辆序列号无效");
                     }
+                    AppLog.add("BLE", "身份读取成功 SN=" + serial + " savedKey=" + savedKey);
                     byte[] storedKey = loadKey(serial);
                     if (savedKey && storedKey != null && storedKey.length == 16) {
                         status("正在使用已保存密钥认证…");
@@ -657,6 +659,7 @@ public final class NinebotBleManager {
             throw new IllegalStateException("车辆拒绝认证");
         }
         authenticated = true;
+        AppLog.add("BLE", "认证成功，开始轮询速度/电量/功率/温度");
         status("已认证 " + serial + "，开始读取车辆速度");
         startPolling();
     }
@@ -817,6 +820,7 @@ public final class NinebotBleManager {
             @Override
             public void run() {
                 int count = 0;
+                int failCount = 0;
                 while (polling && authenticated && gatt != null
                         && !Thread.currentThread().isInterrupted()) {
                     try {
@@ -883,8 +887,13 @@ public final class NinebotBleManager {
                                 }
                             }
                         }
+                        failCount = 0;
                         count++;
-                    } catch (Throwable ignored) {
+                    } catch (Throwable t) {
+                        failCount++;
+                        if (failCount == 1 || failCount % 10 == 0) {
+                            AppLog.add("BLE", "轮询失败(" + failCount + "): " + t.getMessage());
+                        }
                     }
                     try {
                         Thread.sleep(500L);

@@ -169,7 +169,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 }
             }
             mDevTickCounter++;
-            if (mDeveloperMode && mDevFloatText != null && (mDevTickCounter % 3) == 0) {
+            if (mDeveloperMode && mDevFloatText != null && (mDevTickCounter % 3) == 0
+                    && !"ninebot".equals(mLocationMode)) {
                 updateDevFloatText();
             }
             boolean over = mOverSpeedKmh > 0 && mDisplaySpeed >= mOverSpeedKmh;
@@ -375,6 +376,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private boolean mAccStill = true;
     private android.view.View mDevFloat;
     private android.widget.TextView mDevFloatText;
+    private android.widget.TextView mDevFloatTitle;
+    private String mDevFloatLastText;
     private boolean mHasGyro;
     private boolean mHasPressure;
     private boolean mStill;
@@ -1364,6 +1367,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             return;
         }
         mDevFloat = getLayoutInflater().inflate(R.layout.dev_float, null);
+        mDevFloatTitle = (android.widget.TextView) mDevFloat.findViewById(R.id.dev_float_title);
         mDevFloatText = (android.widget.TextView) mDevFloat.findViewById(R.id.dev_float_text);
         mGMeterView = (com.ninebot.speedometer.view.GMeterView)
                 mDevFloat.findViewById(R.id.dev_float_gmeter);
@@ -1445,6 +1449,39 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         if (mDevFloatText == null) {
             return;
         }
+        if ("ninebot".equals(mLocationMode)) {
+            NinebotBleManager ble = NinebotBleManager.get(this);
+            if (mDevFloatTitle != null) {
+                mDevFloatTitle.setText("开发者 · 九号蓝牙（可滑动日志）");
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.append("状态 ").append(ble.isAuthenticated() ? "已认证"
+                    : (ble.isConnected() ? "连接中" : "未连接"));
+            if (ble.getSerial() != null) {
+                sb.append("  ").append(ble.getSerial());
+            }
+            int temp = ble.getMotorTempDeciC();
+            sb.append('\n').append(String.format(Locale.US,
+                    "速度 %.1f km/h  电量 %s  功率 %s  温度 %s",
+                    ble.hasFreshSpeed() ? ble.getSpeedKmh() : 0f,
+                    ble.getBatteryPct() < 0 ? "--" : ble.getBatteryPct() + "%",
+                    ble.getPowerW() == Integer.MIN_VALUE ? "--" : ble.getPowerW() + "W",
+                    temp == Integer.MIN_VALUE ? "--"
+                            : String.format(Locale.US, "%.1f℃", temp / 10f)));
+            sb.append('\n').append("---- 日志 ----").append('\n').append(AppLog.tail(20));
+            String text = sb.toString();
+            if (!text.equals(mDevFloatLastText)) {
+                int sy = mDevFloatText.getScrollY();
+                mDevFloatText.setText(text);
+                mDevFloatText.scrollTo(0, sy);
+                mDevFloatLastText = text;
+            }
+            return;
+        }
+        if (mDevFloatTitle != null) {
+            mDevFloatTitle.setText("开发者 · GPS");
+        }
+        mDevFloatLastText = null;
         long age = mLastFixElapsed > 0
                 ? SystemClock.elapsedRealtime() - mLastFixElapsed : -1;
         float snrAvg = mSatVisible > 0 ? mSatSnrSum / mSatVisible : 0f;
@@ -2112,6 +2149,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             locMode = p.getBoolean("location_use_amap", true) ? "amap" : "system";
         }
         if (!locMode.equals(mLocationMode)) {
+            AppLog.add("MODE", "定位方式切换 -> " + locMode);
             mLocationMode = locMode;
             mUseAmap = "amap".equals(locMode);
             mAmapErrorShown = false;

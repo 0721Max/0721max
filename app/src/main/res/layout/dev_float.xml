@@ -14,6 +14,7 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/dev_float_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="开发者 · GPS"
@@ -21,15 +22,22 @@
             android:textSize="@dimen/sp11"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/dev_float_text"
+        <ScrollView
+            android:id="@+id/dev_float_scroll"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="130dp"
             android:layout_marginTop="@dimen/dp4"
-            android:fontFamily="monospace"
-            android:lineSpacingExtra="@dimen/dp2"
-            android:textColor="#E6FFFFFF"
-            android:textSize="@dimen/sp11" />
+            android:scrollbars="vertical">
+
+            <TextView
+                android:id="@+id/dev_float_text"
+                android:layout_width="190dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="@dimen/dp2"
+                android:textColor="#E6FFFFFF"
+                android:textSize="@dimen/sp11" />
+        </ScrollView>
 
         <TextView
             android:layout_width="wrap_content"

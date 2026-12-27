@@ -184,6 +184,14 @@ public class SettingsActivity extends Activity {
         });
         updateLocationModeLabel();
 
+        // 导出日志
+        findViewById(R.id.row_log).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                exportLogs();
+            }
+        });
+
         // 检查 GitHub 更新
         findViewById(R.id.row_update).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -640,6 +648,69 @@ public class SettingsActivity extends Activity {
             Toast.makeText(this, "开始下载更新…", Toast.LENGTH_SHORT).show();
         } catch (Throwable t) {
             Toast.makeText(this, "下载启动失败", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void exportLogs() {
+        String mode = getLocationMode();
+        StringBuilder sb = new StringBuilder();
+        sb.append("速度表运行日志\n");
+        try {
+            android.content.pm.PackageInfo pi =
+                    getPackageManager().getPackageInfo(getPackageName(), 0);
+            sb.append("版本: ").append(pi.versionName).append(" (code ")
+                    .append(pi.versionCode).append(")\n");
+        } catch (Throwable ignored) {
+        }
+        sb.append("时间: ").append(new java.text.SimpleDateFormat(
+                "yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date())).append('\n');
+        sb.append("定位方式: ").append("ninebot".equals(mode) ? "九号定位"
+                : ("system".equals(mode) ? "系统定位" : "高德定位")).append('\n');
+        NinebotBleManager ble = NinebotBleManager.get(this);
+        sb.append("九号蓝牙: ").append(ble.isAuthenticated() ? "已认证"
+                : (ble.isConnected() ? "连接中" : "未连接"));
+        if (ble.getSerial() != null) {
+            sb.append(" SN=").append(ble.getSerial());
+        }
+        sb.append('\n').append("----------------------------------------\n");
+        sb.append(AppLog.dump());
+        String text = sb.toString();
+        String name = "ninebot_log_" + new java.text.SimpleDateFormat(
+                "yyyyMMdd_HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".txt";
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put("_display_name", name);
+                cv.put("mime_type", "text/plain");
+                cv.put("relative_path", "Download/");
+                android.net.Uri uri = getContentResolver().insert(
+                        android.net.Uri.parse("content://media/external/downloads"), cv);
+                if (uri != null) {
+                    java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+                    os.write(text.getBytes("UTF-8"));
+                    os.close();
+                    Toast.makeText(this, "日志已导出到 Download/" + name,
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        try {
+            java.io.File dir = android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_DOWNLOADS);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+            java.io.File f = new java.io.File(dir, name);
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+            fos.write(text.getBytes("UTF-8"));
+            fos.close();
+            Toast.makeText(this, "日志已导出到 " + f.getAbsolutePath(),
+                    Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "导出失败：" + t.getClass().getSimpleName(),
+                    Toast.LENGTH_LONG).show();
         }
     }
 

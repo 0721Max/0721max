@@ -126,14 +126,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_pause" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="@string/set_auto_pause"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/set_auto_pause"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="静止 5 秒自动暂停计时，起步恢复"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     
                         <com.ninebot.speedometer.view.C17Switch
@@ -169,14 +183,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_sun" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="@string/set_keep_on"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/set_keep_on"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="骑行时保持屏幕常亮"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     
                         <com.ninebot.speedometer.view.C17Switch
@@ -212,14 +240,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_gear" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="仪表随动"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="仪表随动"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="陀螺仪随动微立体，仅竖屏生效"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     <com.ninebot.speedometer.view.C17Switch
                         android:id="@+id/sw_tilt"
@@ -251,14 +293,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_gear" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="隐藏时间和G值"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="隐藏时间和G值"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="隐藏主页当前时间与田字 G 值图"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     <com.ninebot.speedometer.view.C17Switch
                         android:id="@+id/sw_hide_clock_g"
@@ -290,14 +346,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_gear" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="后台始终运行"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="后台始终运行"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="前台服务常驻，减少后台被系统清理"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     <com.ninebot.speedometer.view.C17Switch
                         android:id="@+id/sw_always_bg"
@@ -413,14 +483,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_gear" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="九号蓝牙"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="九号蓝牙"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="配对九号车辆，读取速度/电量/功率"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_ble_status"
@@ -455,14 +539,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_gear" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="定位方式"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="定位方式"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="点击切换 高德 / 系统 / 九号定位"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_location_mode"
@@ -496,14 +594,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_gear" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="检查更新"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="检查更新"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="从 GitHub Releases 检查新版本"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_update_value"
@@ -512,6 +624,60 @@
                         android:text="当前 1.0"
                         android:textColor="@color/d_sub"
                         android:textSize="@dimen/sp13" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/dp1"
+                    android:layout_marginStart="@dimen/dp56"
+                    android:layout_marginEnd="@dimen/dp16"
+                    android:background="@color/d_line" />
+
+                <LinearLayout
+                    android:id="@+id/row_log"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/dp64"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/dp16"
+                    android:paddingEnd="@dimen/dp16">
+
+                    <ImageView
+                        android:layout_width="@dimen/dp26"
+                        android:layout_height="@dimen/dp26"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_set_gear" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/dp14"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="导出日志"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="导出九号蓝牙与定位日志到 Download"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textColor="@color/d_sub"
+                        android:textSize="@dimen/sp22" />
                 </LinearLayout>
 
                 <View
@@ -536,14 +702,28 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_set_gear" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/dp14"
                         android:layout_weight="1"
-                        android:text="@string/set_dev_mode"
-                        android:textColor="@color/d_text"
-                        android:textSize="@dimen/sp17" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/set_dev_mode"
+                            android:textColor="@color/d_text"
+                            android:textSize="@dimen/sp17" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/dp2"
+                            android:text="显示 GPS / 九号蓝牙悬浮日志窗"
+                            android:textColor="@color/d_sub"
+                            android:textSize="@dimen/sp11" />
+                    </LinearLayout>
 
                     
                         <com.ninebot.speedometer.view.C17Switch
