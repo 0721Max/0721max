@@ -158,6 +158,14 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        // GitHub 仓库链接
+        findViewById(R.id.tv_github_link).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openGithubRepo();
+            }
+        });
+
         // 作者主页
         findViewById(R.id.row_author).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -713,6 +721,16 @@ public class SettingsActivity extends Activity {
         } catch (Throwable t) {
             Toast.makeText(this, "导出失败：" + t.getClass().getSimpleName(),
                     Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openGithubRepo() {
+        try {
+            Intent it = new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://github.com/0721Max/0721max"));
+            startActivity(it);
+        } catch (Throwable t) {
+            Toast.makeText(this, "未找到可打开的浏览器", Toast.LENGTH_SHORT).show();
         }
     }
 
