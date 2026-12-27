@@ -118,9 +118,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             float timeK = Math.min(1f, dt / 150f);
             float target = mSpeedKmh;
             // 蓝牙已连接九号车辆且速度新鲜时，优先显示车辆速度
-            NinebotBleManager ble = NinebotBleManager.get(MainActivity.this);
-            if (ble.hasFreshSpeed()) {
-                target = ble.getSpeedKmh();
+            if ("ninebot".equals(mLocationMode)) {
+                NinebotBleManager ble = NinebotBleManager.get(MainActivity.this);
+                target = ble.hasFreshSpeed() ? ble.getSpeedKmh() : 0f;
                 if (target > mMaxSpeedKmh) {
                     mMaxSpeedKmh = target;
                 }
@@ -216,8 +216,18 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 mTvClock.setText(new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault())
                         .format(new java.util.Date()));
             }
+            if ("ninebot".equals(mLocationMode)) {
+                updateBleStatsValues();
+                NinebotBleManager bleMgr = NinebotBleManager.get(MainActivity.this);
+                if (!bleMgr.isConnected() && !bleMgr.isAuthenticated()
+                        && SystemClock.elapsedRealtime() - mBleReconnectAt > 8000L) {
+                    mBleReconnectAt = SystemClock.elapsedRealtime();
+                    bleMgr.connectLast();
+                }
+            }
             // 前台且长时间没有定位：每 12 秒重新触发一次寻星
-            if (mForeground && mLocationManager != null && mLocationRequested) {
+            if (mForeground && mLocationManager != null && mLocationRequested
+                    && !"ninebot".equals(mLocationMode)) {
                 long now = SystemClock.elapsedRealtime();
                 boolean noFix = mLastFixElapsed <= 0
                         || now - mLastFixElapsed > 10000L;
@@ -281,6 +291,10 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private boolean mLocationRequested;
     private boolean mGpsFastMode;
     private boolean mUseAmap = true;
+    private String mLocationMode = "amap";
+    private android.view.View mBleStatsRow;
+    private android.widget.TextView mTvBleTemp, mTvBleBatt, mTvBlePower;
+    private long mBleReconnectAt;
     private com.amap.api.location.AMapLocationClient mAmapClient;
     private boolean mAmapReady;
     private boolean mAmapErrorShown;
@@ -468,6 +482,10 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         if (mSpeedGroup != null) {
             mSpeedGroup.setCameraDistance(6000f * camD);
         }
+        mBleStatsRow = view(R.id.port_ll_ble_stats, R.id.land_ll_ble_stats);
+        mTvBleTemp = text(R.id.port_ble_temp, R.id.land_ble_temp);
+        mTvBleBatt = text(R.id.port_ble_batt, R.id.land_ble_batt);
+        mTvBlePower = text(R.id.port_ble_power, R.id.land_ble_power);
         mTvClock = text(R.id.port_tv_clock, R.id.land_tv_clock);
         mClockGRow = view(R.id.port_clock_grow, R.id.land_clock_grow);
         mHomeGMeter = (com.ninebot.speedometer.view.GMeterView) view(R.id.home_gmeter, R.id.land_home_gmeter);
@@ -950,6 +968,28 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     }
 
     private void restartLocationSearch(boolean showToast) {
+        if ("ninebot".equals(mLocationMode)) {
+            if (mLocationManager != null) {
+                try {
+                    mLocationManager.removeUpdates(this);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (mAmapClient != null) {
+                try {
+                    mAmapClient.stopLocation();
+                } catch (Throwable ignored) {
+                }
+            }
+            mAmapReady = false;
+            mLocationRequested = true;
+            mLocationInterval = mRefreshMs;
+            NinebotBleManager.get(this).connectLast();
+            if (showToast) {
+                toast("九号定位：正在连接车辆蓝牙…");
+            }
+            return;
+        }
         if (mLocationManager != null) {
             try {
                 mLocationManager.removeUpdates(this);
@@ -1514,6 +1554,19 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             mWarnedLocMode = true;
             toast("定位模式不是高精度，建议在系统定位设置里开启");
         }
+        if ("ninebot".equals(mLocationMode)) {
+            if (mAmapClient != null) {
+                try {
+                    mAmapClient.stopLocation();
+                } catch (Throwable ignored) {
+                }
+            }
+            mAmapReady = false;
+            mLocationRequested = true;
+            mLocationInterval = mRefreshMs;
+            NinebotBleManager.get(this).connectLast();
+            return;
+        }
         try {
             mSearchStartElapsed = SystemClock.elapsedRealtime();
             mGpsFastMode = true;
@@ -1934,6 +1987,33 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
     // ---------------- 界面 ----------------
 
+    private void updateBleStatsVisibility() {
+        if (mBleStatsRow != null) {
+            mBleStatsRow.setVisibility("ninebot".equals(mLocationMode)
+                    ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void updateBleStatsValues() {
+        if (mBleStatsRow == null || mBleStatsRow.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        NinebotBleManager ble = NinebotBleManager.get(this);
+        int temp = ble.getMotorTempDeciC();
+        if (mTvBleTemp != null) {
+            mTvBleTemp.setText(temp == Integer.MIN_VALUE
+                    ? "--" : String.format(Locale.US, "%.0f°C", temp / 10f));
+        }
+        int batt = ble.getBatteryPct();
+        if (mTvBleBatt != null) {
+            mTvBleBatt.setText(batt < 0 ? "--" : batt + "%");
+        }
+        int pw = ble.getPowerW();
+        if (mTvBlePower != null) {
+            mTvBlePower.setText(pw == Integer.MIN_VALUE ? "--" : pw + "W");
+        }
+    }
+
     private void updateTime() {
         if (mTvTime != null) {
             mTvTime.setText(String.format(Locale.US, "%02d:%02d:%02d",
@@ -2027,11 +2107,15 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         mTiltEnabled = p.getBoolean(SettingsActivity.KEY_TILT, true);
         mHideClockG = p.getBoolean(SettingsActivity.KEY_HIDE_CLOCK_G, false);
         mAlwaysBackground = p.getBoolean("always_background", false);
-        boolean useAmap = p.getBoolean(SettingsActivity.KEY_LOCATION_MODE, true);
-        if (useAmap != mUseAmap) {
-            mUseAmap = useAmap;
+        String locMode = p.getString(SettingsActivity.KEY_LOCATION_MODE, null);
+        if (locMode == null) {
+            locMode = p.getBoolean("location_use_amap", true) ? "amap" : "system";
+        }
+        if (!locMode.equals(mLocationMode)) {
+            mLocationMode = locMode;
+            mUseAmap = "amap".equals(locMode);
             mAmapErrorShown = false;
-            if (!useAmap && mAmapClient != null) {
+            if (!"amap".equals(locMode) && mAmapClient != null) {
                 try {
                     mAmapClient.stopLocation();
                 } catch (Throwable ignored) {
@@ -2040,6 +2124,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             }
             restartLocationSearch(false);
         }
+        updateBleStatsVisibility();
         if (mClockGRow != null) {
             mClockGRow.setVisibility(mHideClockG ? View.GONE : View.VISIBLE);
         }

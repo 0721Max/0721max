@@ -29,7 +29,7 @@ public class SettingsActivity extends Activity {
     public static final String KEY_SPEED_REFRESH = "speed_refresh_ms";
     public static final String KEY_OVERSPEED = "overspeed_kmh";
     public static final String KEY_TILT = "gauge_tilt";
-    public static final String KEY_LOCATION_MODE = "location_use_amap";
+    public static final String KEY_LOCATION_MODE = "location_mode";
     public static final String KEY_HIDE_CLOCK_G = "hide_clock_g";
     public static final String KEY_ALWAYS_BACKGROUND = "always_background";
     private static final int REQ_PERM_NOTI = 2301;
@@ -436,19 +436,35 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    private String getLocationMode() {
+        String v = mPrefs.getString(KEY_LOCATION_MODE, null);
+        if (v == null) {
+            v = mPrefs.getBoolean("location_use_amap", true) ? "amap" : "system";
+        }
+        return v;
+    }
+
+    private static String locationModeLabel(String mode) {
+        if ("ninebot".equals(mode)) {
+            return "九号定位";
+        }
+        return "system".equals(mode) ? "系统定位" : "高德定位";
+    }
+
     private void updateLocationModeLabel() {
         android.widget.TextView tv = (android.widget.TextView) findViewById(R.id.tv_location_mode);
         if (tv != null) {
-            tv.setText(mPrefs.getBoolean(KEY_LOCATION_MODE, true) ? "高德定位" : "系统定位");
+            tv.setText(locationModeLabel(getLocationMode()));
         }
     }
 
     private void toggleLocationMode() {
-        boolean now = !mPrefs.getBoolean(KEY_LOCATION_MODE, true);
-        mPrefs.edit().putBoolean(KEY_LOCATION_MODE, now).apply();
+        String cur = getLocationMode();
+        String next = "amap".equals(cur) ? "system"
+                : ("system".equals(cur) ? "ninebot" : "amap");
+        mPrefs.edit().putString(KEY_LOCATION_MODE, next).apply();
         updateLocationModeLabel();
-        Toast.makeText(this, now ? "已切换为高德定位" : "已切换为系统定位",
-                Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "已切换为" + locationModeLabel(next), Toast.LENGTH_SHORT).show();
     }
 
     private void updateVersionLabel() {

@@ -76,6 +76,8 @@ public final class NinebotBleManager {
     public static final int REG_SPEED = 0x26;      // DIS 速度，2B，0.1km/h
     public static final int REG_BATTERY = 0xB5;    // DIS 电量 %
     public static final int REG_TRIP = 0xB9;       // DIS 单次里程 4B，0.001km
+    public static final int REG_POWER = 0xBD;      // DIS 当前功率 W（int16）
+    public static final int REG_CTRL_TEMP = 0x3E;  // 控制器/电机温度（ESC 0x20 或 DIS，int16 0.1℃）
 
     private static NinebotBleManager sInstance;
 
@@ -139,6 +141,10 @@ public final class NinebotBleManager {
     private volatile long speedTime = 0L;
     private volatile int batteryPct = -1;
     private volatile float vehicleTripKm = -1f;
+    private volatile int powerW = Integer.MIN_VALUE;
+    private volatile int motorTempDeciC = Integer.MIN_VALUE;
+    private int powerFails;
+    private int tempFails;
 
     private NinebotBleManager(Context context) {
         this.context = context;
@@ -180,6 +186,15 @@ public final class NinebotBleManager {
 
     public float getVehicleTripKm() {
         return vehicleTripKm;
+    }
+
+    public int getPowerW() {
+        return powerW;
+    }
+
+    /** 电机/控制器温度，单位 0.1℃；未知时返回 Integer.MIN_VALUE */
+    public int getMotorTempDeciC() {
+        return motorTempDeciC;
     }
 
     private void status(final String message) {
@@ -340,6 +355,11 @@ public final class NinebotBleManager {
         }
         connectedName = deviceName;
         try {
+            prefs.edit().putString("last_addr", device.getAddress())
+                    .putString("last_name", deviceName).apply();
+        } catch (Throwable ignored) {
+        }
+        try {
             if (Build.VERSION.SDK_INT >= 23) {
                 gatt = device.connectGatt(context, false, gattCallback,
                         BluetoothDevice.TRANSPORT_LE);
@@ -349,6 +369,31 @@ public final class NinebotBleManager {
             status("正在连接 " + deviceName + " …");
         } catch (Throwable t) {
             status("连接失败：" + t.getClass().getSimpleName());
+        }
+    }
+
+    /** 自动重连上次配对的车辆；没有保存记录返回 false */
+    public boolean connectLast() {
+        if (gatt != null || authenticated) {
+            return true;
+        }
+        try {
+            String addr = prefs.getString("last_addr", null);
+            String name = prefs.getString("last_name", null);
+            if (addr == null || addr.isEmpty()) {
+                return false;
+            }
+            if (adapter == null) {
+                adapter = BluetoothAdapter.getDefaultAdapter();
+            }
+            if (adapter == null || !adapter.isEnabled()) {
+                return false;
+            }
+            BluetoothDevice d = adapter.getRemoteDevice(addr);
+            connect(d, name);
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -362,6 +407,10 @@ public final class NinebotBleManager {
         authenticated = false;
         speedTime = 0L;
         batteryPct = -1;
+        powerW = Integer.MIN_VALUE;
+        motorTempDeciC = Integer.MIN_VALUE;
+        powerFails = 0;
+        tempFails = 0;
         pending = null;
         receiveBuffer.reset();
         BluetoothGatt g = gatt;
@@ -771,22 +820,25 @@ public final class NinebotBleManager {
                 while (polling && authenticated && gatt != null
                         && !Thread.currentThread().isInterrupted()) {
                     try {
-                        byte[] r = readRegister(REG_SPEED, 2);
+                        byte[] r = readRegister(0x01, REG_SPEED, 2, 3000);
                         if (r != null && r.length >= 9) {
                             int raw = readU16Le(r, 7);
                             speedKmh = raw / 10f;
                             speedTime = SystemClock.elapsedRealtime();
                         }
-                        if (count % 20 == 0) {
+                        if (count % 6 == 0) {
                             try {
-                                byte[] b = readRegister(REG_BATTERY, 2);
+                                byte[] b = readRegister(0x01, REG_BATTERY, 2, 1500);
                                 if (b != null && b.length >= 9) {
-                                    batteryPct = readU16Le(b, 7);
+                                    int pct = readU16Le(b, 7);
+                                    if (pct <= 100) {
+                                        batteryPct = pct;
+                                    }
                                 }
                             } catch (Throwable ignored) {
                             }
                             try {
-                                byte[] tr = readRegister(REG_TRIP, 4);
+                                byte[] tr = readRegister(0x01, REG_TRIP, 4, 1500);
                                 if (tr != null && tr.length >= 11) {
                                     long raw = (tr[7] & 0xFFL)
                                             | ((tr[8] & 0xFFL) << 8)
@@ -795,6 +847,40 @@ public final class NinebotBleManager {
                                     vehicleTripKm = raw / 1000f;
                                 }
                             } catch (Throwable ignored) {
+                            }
+                            // 功率（DIS 0xBD，int16 瓦）
+                            if (powerFails < 2) {
+                                try {
+                                    byte[] pw = readRegister(0x01, REG_POWER, 2, 1200);
+                                    if (pw != null && pw.length >= 9) {
+                                        powerW = (short) readU16Le(pw, 7);
+                                        powerFails = 0;
+                                    }
+                                } catch (Throwable t) {
+                                    powerFails++;
+                                }
+                            }
+                            // 电机/控制器温度：先试 ESC(0x20)，再试 DIS(0x01)，0.1℃
+                            if (tempFails < 3) {
+                                boolean ok = false;
+                                for (int bi = 0; bi < 2 && !ok; bi++) {
+                                    int board = bi == 0 ? 0x20 : 0x01;
+                                    try {
+                                        byte[] tm = readRegister(board, REG_CTRL_TEMP, 2, 1200);
+                                        if (tm != null && tm.length >= 9) {
+                                            int val = (short) readU16Le(tm, 7);
+                                            if (val >= -400 && val <= 1500) {
+                                                motorTempDeciC = val;
+                                                tempFails = 0;
+                                                ok = true;
+                                            }
+                                        }
+                                    } catch (Throwable ignored) {
+                                    }
+                                }
+                                if (!ok) {
+                                    tempFails++;
+                                }
                             }
                         }
                         count++;
@@ -816,19 +902,20 @@ public final class NinebotBleManager {
 
     private volatile Thread pollThread;
 
-    private byte[] readRegister(final int reg, final int len) throws Exception {
+    private byte[] readRegister(final int board, final int reg, final int len,
+                                long timeoutMs) throws Exception {
         Pending p = newPending(new FrameCheck() {
             @Override
             public boolean matches(byte[] f) {
                 return f.length >= 7 + len
-                        && (f[3] & 0xFF) == DIS_BOARD
+                        && (f[3] & 0xFF) == board
                         && (f[4] & 0xFF) == 0x3E
                         && (f[5] & 0xFF) == CMD_READ_ACK
                         && (f[6] & 0xFF) == reg;
             }
-        }, 3000, false);
+        }, timeoutMs, false);
         sendEncryptedRequest(new byte[]{0x5A, (byte) 0xA5, 0x01, 0x3E,
-                (byte) DIS_BOARD, (byte) CMD_READ, (byte) reg, (byte) len}, p);
+                (byte) board, (byte) CMD_READ, (byte) reg, (byte) len}, p);
         return waitFor(p);
     }
 
