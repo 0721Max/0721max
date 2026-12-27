@@ -398,6 +398,48 @@
                     android:background="@color/d_line" />
 
                 <LinearLayout
+                    android:id="@+id/row_ble"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/dp64"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/dp16"
+                    android:paddingEnd="@dimen/dp16">
+
+                    <ImageView
+                        android:layout_width="@dimen/dp26"
+                        android:layout_height="@dimen/dp26"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_set_gear" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/dp14"
+                        android:layout_weight="1"
+                        android:text="九号蓝牙"
+                        android:textColor="@color/d_text"
+                        android:textSize="@dimen/sp17" />
+
+                    <TextView
+                        android:id="@+id/tv_ble_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxWidth="150dp"
+                        android:text="未连接"
+                        android:textColor="@color/d_sub"
+                        android:textSize="@dimen/sp12" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/dp1"
+                    android:layout_marginStart="@dimen/dp56"
+                    android:layout_marginEnd="@dimen/dp16"
+                    android:background="@color/d_line" />
+
+                <LinearLayout
                     android:id="@+id/row_location_mode"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/dp64"

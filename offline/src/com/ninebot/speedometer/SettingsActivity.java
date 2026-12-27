@@ -36,6 +36,7 @@ public class SettingsActivity extends Activity {
     private static final int REQ_PERM_BG_LOC = 2302;
     private static final int REQ_IMPORT_ROUTES = 2303;
     private static final int REQ_EXPORT_DOC = 2304;
+    private static final int REQ_BLE_PERM = 2601;
     private long mUpdateDownloadId = -1L;
     private android.content.BroadcastReceiver mUpdateReceiver;
 
@@ -165,6 +166,15 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        // 九号蓝牙配对
+        findViewById(R.id.row_ble).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startBleScanFlow();
+            }
+        });
+        updateBleStatusText();
+
         // 定位方式切换
         findViewById(R.id.row_location_mode).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -244,6 +254,104 @@ public class SettingsActivity extends Activity {
             requestBackgroundPermissions();
         } else if (requestCode == REQ_PERM_BG_LOC) {
             requestIgnoreBatteryOptimization();
+        } else if (requestCode == REQ_BLE_PERM) {
+            startBleScanFlow();
+        }
+    }
+
+    private boolean hasBlePermissions() {
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                return checkSelfPermission("android.permission.BLUETOOTH_SCAN")
+                        == PackageManager.PERMISSION_GRANTED
+                        && checkSelfPermission("android.permission.BLUETOOTH_CONNECT")
+                        == PackageManager.PERMISSION_GRANTED;
+            }
+            return checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void startBleScanFlow() {
+        if (!hasBlePermissions()) {
+            if (Build.VERSION.SDK_INT >= 31) {
+                requestPermissions(new String[]{
+                        "android.permission.BLUETOOTH_SCAN",
+                        "android.permission.BLUETOOTH_CONNECT"}, REQ_BLE_PERM);
+            } else {
+                requestPermissions(new String[]{
+                        android.Manifest.permission.ACCESS_FINE_LOCATION}, REQ_BLE_PERM);
+            }
+            return;
+        }
+        NinebotBleManager mgr = NinebotBleManager.get(this);
+        mgr.setListener(new NinebotBleManager.Listener() {
+            @Override
+            public void onBleStatus(final String status) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        updateBleStatusText(status);
+                    }
+                });
+            }
+
+            @Override
+            public void onBleDevices(final java.util.List<NinebotBleManager.DeviceItem> devices) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        showBleDeviceDialog(devices);
+                    }
+                });
+            }
+        });
+        updateBleStatusText("正在扫描…");
+        mgr.startScan();
+    }
+
+    private void showBleDeviceDialog(final java.util.List<NinebotBleManager.DeviceItem> devices) {
+        if (isFinishing() || devices == null || devices.isEmpty()) {
+            Toast.makeText(this, "没有扫描到蓝牙设备，请靠近车辆重试", Toast.LENGTH_SHORT).show();
+            updateBleStatusText("未找到设备");
+            return;
+        }
+        String[] items = new String[devices.size()];
+        for (int i = 0; i < devices.size(); i++) {
+            items[i] = devices.get(i).label();
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("选择九号车辆")
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        NinebotBleManager.DeviceItem it = devices.get(which);
+                        NinebotBleManager.get(SettingsActivity.this)
+                                .connect(it.device, it.name);
+                        updateBleStatusText("正在连接 " + it.name + " …");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void updateBleStatusText() {
+        NinebotBleManager mgr = NinebotBleManager.get(this);
+        if (mgr.isAuthenticated()) {
+            updateBleStatusText("已连接 " + (mgr.getSerial() == null ? "" : mgr.getSerial()));
+        } else if (mgr.isConnected()) {
+            updateBleStatusText("连接中…");
+        } else {
+            updateBleStatusText("未连接");
+        }
+    }
+
+    private void updateBleStatusText(String text) {
+        android.widget.TextView tv = (android.widget.TextView) findViewById(R.id.tv_ble_status);
+        if (tv != null) {
+            tv.setText(text);
         }
     }
 

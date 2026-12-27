@@ -3,7 +3,7 @@
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用（应用名：速度表）。
 纯 Java + 原生 View 实现；定位默认使用 **高德定位 SDK**（可切换回系统定位），无 Google 服务依赖；既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 当前版本：1.3（versionCode 135）
+> 当前版本：1.4（versionCode 136）
 
 ![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
 
@@ -37,6 +37,11 @@ GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物�
 ### 开发者模式
 - 可拖动的 GPS 悬浮小窗：卫星数（已用/可见）、SNR 均值/峰值、坐标、精度、刷新间隔、实际定位间隔、机型、定位模式、速度、海拔、实时加速 G 值
 - 田字形 G 值图：中心小点随实时横向/纵向加速度浮动
+
+### 九号蓝牙（车辆数据）
+- 设置 → **九号蓝牙**：扫描周围九号车辆（广播名通常为 14 位 SN），选择后自动完成 Encryption2 配对/认证（首次需在车辆按键上确认配对）
+- 认证后每 500ms 读取 DIS 速度寄存器 `0x26`（0.1 km/h），速度显示优先使用车辆速度（极速同步更新）；另读取电量 `0xB5` 与单次里程 `0xB9`
+- 配对密钥按车辆序列号保存在本机，下次自动认证；配对/加密流程移植自 [EVWD1337/NinebotDebug](https://github.com/EVWD1337/NinebotDebug)（MIT）
 
 ### 其他
 - 设置可切换**定位方式**：高德定位（默认）/ 系统定位

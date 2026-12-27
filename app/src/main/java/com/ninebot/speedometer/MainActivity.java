@@ -117,6 +117,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             }
             float timeK = Math.min(1f, dt / 150f);
             float target = mSpeedKmh;
+            // 蓝牙已连接九号车辆且速度新鲜时，优先显示车辆速度
+            NinebotBleManager ble = NinebotBleManager.get(MainActivity.this);
+            if (ble.hasFreshSpeed()) {
+                target = ble.getSpeedKmh();
+                if (target > mMaxSpeedKmh) {
+                    mMaxSpeedKmh = target;
+                }
+            }
             float diff = target - mDisplaySpeed;
             if (target <= 0.05f) {
                 // 已判定停车：显示速度快速回零，避免拖尾
