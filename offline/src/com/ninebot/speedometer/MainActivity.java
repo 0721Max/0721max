@@ -285,14 +285,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private float mBasePitch, mBaseRoll;
     private boolean mBaseReady;
     private int mBaseCount;
-    private boolean mTiltEnabled = true;
+    private boolean mTiltEnabled = false;
     private boolean mLandscape;
     private boolean mTiltApplied;
     private boolean mSensorsRegistered;
     private boolean mLocationRequested;
     private boolean mGpsFastMode;
-    private boolean mUseAmap = true;
-    private String mLocationMode = "amap";
+    private boolean mUseAmap = false;
+    private String mLocationMode = "system";
     private android.view.View mBleStatsRow;
     private android.widget.TextView mTvBleTemp, mTvBleBatt, mTvBlePower;
     private long mBleReconnectAt;
@@ -313,7 +313,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private float mLastTiltNx;
     private float mLastArcDelta = -1f;
     private float mLastTiltNy;
-    private boolean mHideClockG;
+    private boolean mHideClockG = true;
     private boolean mLastSaveOk;
     private boolean mAlwaysBackground;
     private long mLastGyroNs;
@@ -2141,12 +2141,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         SharedPreferences p = getSharedPreferences(SettingsActivity.PREFS, MODE_PRIVATE);
         mAutoPauseEnabled = p.getBoolean(SettingsActivity.KEY_AUTO_PAUSE, true);
         mOverSpeedKmh = p.getInt(SettingsActivity.KEY_OVERSPEED, 0);
-        mTiltEnabled = p.getBoolean(SettingsActivity.KEY_TILT, true);
-        mHideClockG = p.getBoolean(SettingsActivity.KEY_HIDE_CLOCK_G, false);
+        mTiltEnabled = p.getBoolean(SettingsActivity.KEY_TILT, false);
+        mHideClockG = p.getBoolean(SettingsActivity.KEY_HIDE_CLOCK_G, true);
         mAlwaysBackground = p.getBoolean("always_background", false);
         String locMode = p.getString(SettingsActivity.KEY_LOCATION_MODE, null);
         if (locMode == null) {
-            locMode = p.getBoolean("location_use_amap", true) ? "amap" : "system";
+            locMode = p.contains("location_use_amap")
+                    ? (p.getBoolean("location_use_amap", false) ? "amap" : "system")
+                    : "system";
         }
         if (!locMode.equals(mLocationMode)) {
             AppLog.add("MODE", "定位方式切换 -> " + locMode);

@@ -78,7 +78,7 @@ public class SettingsActivity extends Activity {
 
         // 仪表随动（陀螺仪微立体效果）
         C17Switch swTilt = (C17Switch) findViewById(R.id.sw_tilt);
-        swTilt.setChecked(mPrefs.getBoolean(KEY_TILT, true));
+        swTilt.setChecked(mPrefs.getBoolean(KEY_TILT, false));
         swTilt.setOnCheckedChangeListener(new C17Switch.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(C17Switch buttonView, boolean isChecked) {
@@ -88,7 +88,7 @@ public class SettingsActivity extends Activity {
 
         // 隐藏主页的时间和G值
         C17Switch swHideClockG = (C17Switch) findViewById(R.id.sw_hide_clock_g);
-        swHideClockG.setChecked(mPrefs.getBoolean(KEY_HIDE_CLOCK_G, false));
+        swHideClockG.setChecked(mPrefs.getBoolean(KEY_HIDE_CLOCK_G, true));
         swHideClockG.setOnCheckedChangeListener(new C17Switch.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(C17Switch buttonView, boolean isChecked) {
@@ -447,7 +447,9 @@ public class SettingsActivity extends Activity {
     private String getLocationMode() {
         String v = mPrefs.getString(KEY_LOCATION_MODE, null);
         if (v == null) {
-            v = mPrefs.getBoolean("location_use_amap", true) ? "amap" : "system";
+            v = mPrefs.contains("location_use_amap")
+                    ? (mPrefs.getBoolean("location_use_amap", false) ? "amap" : "system")
+                    : "system";
         }
         return v;
     }
