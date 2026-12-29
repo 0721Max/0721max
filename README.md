@@ -1,13 +1,19 @@
-# 速度表 · NinebotSpeedometer
+# 速度表 · Speedometer
 
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用（应用名：速度表）。
 纯 Java + 原生 View 实现；定位默认使用 **高德定位 SDK**（可切换回系统定位），无 Google 服务依赖；既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 当前版本：1.8（versionCode 140）
+> 最新版本：**1.9（versionCode 190）** — 仅发布编译好的 APK（GitHub Releases）
 
-![Build APK](https://github.com/0721Max/0721max/actions/workflows/build-apk.yml/badge.svg)
+## 开源范围
 
-GitHub Actions 会在每次 push 到 `main` 分支时自动构建 APK，产物在 Actions → 最新一次 **Build APK** 的 **Artifacts** 里下载（`NinebotSpeedometer-apk` 压缩包）。也可以在 Actions 页面点 **Run workflow** 手动触发；推送 tag 时会自动附加到 Release。
+- **本仓库源码开放到 v1.8（versionCode 140）为止**，即 `main` 分支目前的内容。
+- **v1.9 起的版本不再开源**：从 v1.9 开始新增的**云端账号、个人资料、排行榜、团队/社区服务及服务器端代码**（包括 `/opt/ninebot-account` 的 `server.py`、后台看板、部署配置等）均**不在此仓库公开**。
+- v1.9 及之后的版本**只以 GitHub Releases 提供编译好的 APK**，不提供源码。
+- `.github/workflows` 中的自动构建已停用；新版本均为本地构建、本地签名后手动上传。
+- 仓库已更名为 **Speedometer**（速度表）；旧地址 `0721Max/0721max` 会自动跳转到新地址。
+
+> 注意：公开的 `main` 分支永远停留在 v1.8 的源码；请勿期望该分支包含 v1.9+ 的代码。
 
 ## 功能
 
@@ -81,6 +87,8 @@ NinebotSpeedometer/
 │   └── AndroidManifest.xml
 └── README.md
 ```
+
+> v1.9 起新增的云端账号 / 排行榜 / 服务器端代码不在本仓库内，属于闭源部分。
 
 ## 构建
 
