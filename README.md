@@ -3,7 +3,7 @@
 一个从「摩托邦」App 的骑行码表页面抽离、并大幅重新设计的独立 Android 速度表应用（应用名：速度表）。
 纯 Java + 原生 View 实现；定位默认使用 **高德定位 SDK**（可切换回系统定位），无 Google 服务依赖；既可以用 Android Studio/Gradle 构建，也可以用仓库自带脚本离线 aapt + d8 打包。
 
-> 最新版本：**1.9（versionCode 190）** — 仅发布编译好的 APK（GitHub Releases）
+> 最新版本：**1.9.1（versionCode 191）** — 仅发布编译好的 APK（GitHub Releases）
 
 ## 开源范围
 
